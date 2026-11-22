@@ -1,4 +1,5 @@
 import type makeWASocket from '../Socket/index.js';
+import { proto } from '../../WAProto/index.js';
 import type { DEFAULT_CONNECTION_CONFIG } from '../Defaults/index.js';
 import type { AuthenticationState, Awaitable } from './Auth.js';
 import type { GroupMetadata } from './GroupMetadata.js';
@@ -8,6 +9,8 @@ export type WABrowserDescription = [string, string, string];
 export type SocketConfig = Omit<Partial<typeof DEFAULT_CONNECTION_CONFIG>,
     'auth' | 'version' | 'getMessage' | 'cachedGroupMetadata' | 'shouldIgnoreJid' | 'customUploadHosts' | 'patchMessageBeforeSending'> & {
     auth: AuthenticationState;
+    /** override platform config */
+    platform?: keyof typeof proto.ClientPayload.UserAgent.Platform;
     version?: WAVersion | (() => Awaitable<WAVersion>);
     getMessage?: (key: WAMessageKey) => Promise<WAMessageContent | undefined>;
     cachedGroupMetadata?: (jid: string) => Promise<GroupMetadata | undefined>;

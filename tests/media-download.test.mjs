@@ -8,6 +8,7 @@ import { finished } from 'node:stream/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import test from 'node:test';
 import {
+    DEF_MEDIA_HOST,
     downloadContentFromMessage,
     downloadEncryptedContent,
     encryptedStream,
@@ -255,5 +256,29 @@ test('media encrypted by the upload path is compatible with authenticated downlo
     }
     finally {
         await fs.rm(uploaded.encFilePath, { force: true });
+    }
+});
+
+test('directPath fallback host ignores the a.whatsapp.net placeholder', async t => {
+    const sample = await fixture();
+    const cases = [
+        ['placeholder', 'https://a.whatsapp.net/path/media', DEF_MEDIA_HOST],
+        ['real host', 'https://media.example.invalid/path/media', 'media.example.invalid']
+    ];
+    for (const [name, url, expectedHost] of cases) {
+        await t.test(name, async t => {
+            let requested;
+            t.mock.method(globalThis, 'fetch', async (target) => {
+                requested = target;
+                return { ok: true, body: body(sample.encrypted) };
+            });
+            const stream = await downloadContentFromMessage({
+                mediaKey: sample.mediaKey, directPath: '/path/media', url
+            }, 'image');
+            assert.equal(new URL(requested).host, expectedHost);
+            const temporaryPath = stream.path;
+            assert.deepEqual(await toBuffer(stream), sample.plaintext);
+            await assertRemoved([temporaryPath, dirname(temporaryPath)]);
+        });
     }
 });
