@@ -296,6 +296,13 @@ test('event responses and EVENT_EDIT secrets are sent as type=event', async () =
     assert.equal(await sentType({ pollCreationMessageV3: { name: 'p' } }), 'poll');
 });
 
+test('sendMessage ignores nullish poll property instead of throwing on pollType', async () => {
+    const { socket, controls } = makeSendHarness();
+    await socket.sendMessage('300@s.whatsapp.net', { text: 'hello', poll: undefined });
+    assert.equal(controls.sent.length, 1);
+    assert.equal(controls.sent[0].attrs.type, 'text');
+});
+
 test('a group history bundle is sent as mediatype=group_history', async () => {
     const { socket, controls } = makeSendHarness();
     // mediatype rides on the <enc> node, the stanza type on the <message> attrs

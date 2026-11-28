@@ -634,6 +634,29 @@ declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig)
     }>;
     getUSyncDevices: (jids: any, useCache: any, ignoreZeroDevices: any) => Promise<any[]>;
     updateMemberLabel: (jid: any, memberLabel: any) => Promise<any>;
+    sendHD: (jid: string, content: {
+        image?: any;
+        video?: any;
+        hd?: any;
+        caption?: string;
+    }, options?: any) => Promise<any>;
+    sendImgVid: (jid: string, content: {
+        image: any;
+        video: any;
+        caption?: string;
+    }, options?: any) => Promise<any>;
+    sendStAudioMessage: (jid: string, content: {
+        sticker?: any;
+        image?: any;
+        video?: any;
+        audio?: any;
+        audioUrl?: any;
+        stickerOptions?: Record<string, any>;
+        audioOptions?: Record<string, any>;
+    }, options?: any) => Promise<import("../index.js").proto.WebMessageInfo>;
+    setThemeGroup: (jid: string, content: import("../Utils/chat-theme.js").ChatThemeContent, options?: any) => Promise<import("../index.js").proto.WebMessageInfo | import("../Utils/chat-theme.js").ChatThemeCatalog>;
+    setThemGroup: (jid: string, content: import("../Utils/chat-theme.js").ChatThemeContent, options?: any) => Promise<import("../index.js").proto.WebMessageInfo | import("../Utils/chat-theme.js").ChatThemeCatalog>;
+    setTgemGroup: (jid: string, content: import("../Utils/chat-theme.js").ChatThemeContent, options?: any) => Promise<import("../index.js").proto.WebMessageInfo | import("../Utils/chat-theme.js").ChatThemeCatalog>;
     updateMediaMessage: (message: any) => Promise<any>;
     sendMessage: (jid: any, content: any, options?: {}) => Promise<import("../index.js").proto.WebMessageInfo | undefined>;
     groupStatus: (jid: any, content?: any, options?: {}) => Promise<import("../index.js").proto.WebMessageInfo | undefined>;

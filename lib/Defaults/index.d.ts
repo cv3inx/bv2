@@ -36,6 +36,7 @@ export namespace DEFAULT_CACHE_TTLS {
     let CALL_OFFER: number;
     let USER_DEVICES: number;
 }
+export const DEFAULT_CACHE_MAX_KEYS: number;
 export namespace DEFAULT_CONNECTION_CONFIG {
     export { version };
     export let browser: any[];

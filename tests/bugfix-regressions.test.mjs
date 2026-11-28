@@ -199,3 +199,115 @@ test('keep-alive: a stalled event loop is not reported as connection lost', asyn
     assert.equal(h.ended, null);
     h.cancel();
 });
+
+test('nativeFlow and carousel cards work without caption or card.nativeFlow', async () => {
+    const { generateWAMessageContent } = await import('../lib/Utils/messages.js');
+    const upload = async () => ({ mediaUrl: 'https://example.invalid/media', directPath: '/m' });
+
+    const flow = await generateWAMessageContent({
+        document: Buffer.from('pdf-bytes'),
+        nativeFlow: [{ id: 'go', text: 'Go' }]
+    }, { logger, upload });
+    assert.ok(flow.interactiveMessage.header.documentMessage);
+    assert.equal(flow.interactiveMessage.header.hasMediaAttachment, true);
+
+    const carousel = await generateWAMessageContent({
+        text: 'Pick one',
+        cards: [
+            { video: Buffer.from('vid-1'), nativeFlow: [{ id: 'c1', text: 'One' }] },
+            { video: Buffer.from('vid-2') }
+        ]
+    }, { logger, upload });
+    const cards = carousel.interactiveMessage.carouselMessage.cards;
+    assert.equal(cards.length, 2);
+    assert.ok(cards[0].header.videoMessage);
+    assert.deepEqual(cards[1].nativeFlowMessage.buttons, []);
+});
+
+test('generateWAMessageContent does not mutate caller content or options', async () => {
+    const { generateWAMessageContent } = await import('../lib/Utils/messages.js');
+    const rawInput = { raw: true, conversation: 'hello' };
+    const rawOut = await generateWAMessageContent(rawInput, { logger });
+    assert.equal(rawInput.raw, true);
+    assert.equal(rawOut.raw, undefined);
+
+    const reusable = {
+        text: 'promo',
+        spoiler: true,
+        ephemeral: true,
+        externalAdReply: { title: 'Ad' }
+    };
+    const first = await generateWAMessageContent(reusable, { logger });
+    const second = await generateWAMessageContent(reusable, { logger });
+    assert.equal(reusable.spoiler, true);
+    assert.equal(reusable.ephemeral, true);
+    assert.equal(reusable.externalAdReply.url, undefined);
+    assert.ok(first.ephemeralMessage.message.spoilerMessage);
+    assert.ok(second.ephemeralMessage.message.spoilerMessage);
+
+    const pollInput = { poll: { name: 'Vote', values: ['A', 'B'] } };
+    await generateWAMessageContent(pollInput, { logger });
+    assert.equal('selectableCount' in pollInput.poll, false);
+    assert.equal('toAnnouncementGroup' in pollInput.poll, false);
+});
+
+test('extractDeviceJids excludes own full LID JID and isolates isHosted per device', async () => {
+    const { extractDeviceJids } = await import('../lib/Utils/signal.js');
+    const extracted = extractDeviceJids([
+        {
+            id: '200@lid',
+            devices: {
+                deviceList: [
+                    { id: 1, keyIndex: 1, isHosted: false },
+                    { id: 2, keyIndex: 2, isHosted: false }
+                ]
+            }
+        },
+        {
+            id: '300@s.whatsapp.net',
+            devices: {
+                deviceList: [
+                    { id: 99, keyIndex: 1, isHosted: true },
+                    { id: 0, keyIndex: 0, isHosted: false }
+                ]
+            }
+        }
+    ], '100:1@s.whatsapp.net', '200:1@lid', false);
+
+    assert.deepEqual(extracted, [
+        { user: '200', device: 2, domainType: 1, server: 'lid' },
+        { user: '300', device: 99, domainType: 128, server: 'hosted' },
+        { user: '300', device: 0, domainType: 0, server: 's.whatsapp.net' }
+    ]);
+});
+
+test('LIDMappingStore handles hosted.lid reverse lookups and non-normalized usync PN keys', async () => {
+    const { LIDMappingStore } = await import('../lib/Signal/lid-mapping.js');
+    const data = {};
+    const keys = {
+        get: async (type, ids) => Object.fromEntries(ids.filter(id => data[type]?.[id] !== undefined).map(id => [id, data[type][id]])),
+        set: async update => {
+            for (const [type, values] of Object.entries(update)) Object.assign(data[type] ??= {}, values);
+        },
+        transaction: async work => work()
+    };
+    const store = new LIDMappingStore(keys, logger, async () => [{ pn: '555:0@s.whatsapp.net', lid: '777@lid' }]);
+    const lidResult = await store.getLIDsForPNs(['555:2@s.whatsapp.net']);
+    assert.deepEqual(lidResult, [{ lid: '777:2@lid', pn: '555:2@s.whatsapp.net' }]);
+
+    data['lid-mapping']['999_reverse'] = '888';
+    const pnResult = await store.getPNsForLIDs(['999:99@hosted.lid']);
+    assert.deepEqual(pnResult, [{ lid: '999:99@hosted.lid', pn: '888:99@hosted' }]);
+    store.close();
+});
+
+test('prepareRichResponseMessage prioritizes latex submessages over plain text', async () => {
+    const { prepareRichResponseMessage } = await import('../lib/Utils/rich-message-utils.js');
+    const { RichSubMessageType } = await import('../lib/Types/RichType.js');
+    const msg = prepareRichResponseMessage({
+        richResponse: [{ text: 'E = mc^2', latex: [{ text: 'E = mc^2' }] }]
+    });
+    const sub = msg.botForwardedMessage.message.richResponseMessage.submessages[0];
+    assert.equal(sub.messageType, RichSubMessageType.LATEX);
+    assert.equal(sub.latexMetadata.text, 'E = mc^2');
+});

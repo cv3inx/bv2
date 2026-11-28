@@ -1,8 +1,9 @@
 <h1 align="center">@violetix/baileys</h1>
 
 <p align="center">
-   A WhatsApp Web API for Node — Baileys v7 with interactive messages, albums, payment
-   messages, newsletter media, and the protocol surface upstream does not expose yet.
+   A WhatsApp Web API for Node — Baileys v7 with MessageBuilder, interactive messages, albums,
+   audio stickers, group themes, scheduled messages, VoIP calls, and the protocol surface
+   upstream does not expose yet.
    <br><br>
    <a href="https://www.npmjs.com/package/@violetix/baileys">
       <img src="https://img.shields.io/npm/v/@violetix/baileys?style=for-the-badge&logo=npm" alt="npm version" />
@@ -66,8 +67,11 @@ npm i @violetix/baileys
   - [🎥 Video](#-video)
   - [📃 Sticker](#-sticker)
   - [💽 Audio](#-audio)
+  - [🎵 Audio Sticker](#-audio-sticker)
+  - [🖼️ HD Image & Video](#%EF%B8%8F-hd-image--video)
   - [🗂️ Document](#%EF%B8%8F-document)
   - [🖼️ Album (Image & Video)](#%EF%B8%8F-album-image--video)
+  - [🎞️ Image + Video](#%EF%B8%8F-image--video)
   - [📦 Sticker Pack](#-sticker-pack)
 - [📤 Downloading Media](#-downloading-media)
 - [👉🏻 Sending Interactive Messages](#-sending-interactive-messages)
@@ -75,11 +79,14 @@ npm i @violetix/baileys
   - [📋 List](#-list)
   - [🗄️ Interactive](#%EF%B8%8F-interactive)
   - [🫙 Hydrated Template](#-hydrated-template)
+- [🧱 MessageBuilder](#-messagebuilder)
+  - [🖥️ HTML Mini Apps](#%EF%B8%8F-html-mini-apps)
 - [💳 Sending Payment Messages](#-sending-payment-messages)
   - [➕ Invite Payment](#-invite-payment)
   - [🧾 Invoice](#-invoice)
   - [🛍️ Order](#%EF%B8%8F-order)
   - [💳 Request Payment](#-request-payment)
+  - [💸 Split Payment & Reminder](#-split-payment--reminder)
 - [👁️ Other Message Options](#%EF%B8%8F-other-message-options)
   - [🤖 AI Icon](#-ai-icon)
   - [🕒 Ephemeral](#-ephemeral)
@@ -92,6 +99,13 @@ npm i @violetix/baileys
   - [👁️ View Once](#%EF%B8%8F-view-once)
   - [👁️ View Once V2](#%EF%B8%8F-view-once-v2)
   - [👁️ View Once V2 Extension](#%EF%B8%8F-view-once-v2-extension)
+  - [🎵 Music Card](#-music-card)
+  - [📸 Status Stickers](#-status-stickers)
+  - [🖼️ Social Preview](#%EF%B8%8F-social-preview)
+  - [🎨 Group Chat Theme](#-group-chat-theme)
+- [⏰ Scheduled Messages](#-scheduled-messages)
+- [🎙️ Voice Recognition](#%EF%B8%8F-voice-recognition)
+- [📞 Voice & Video Calls (VoIP)](#-voice--video-calls-voip)
 - [♻️ Modify Messages](#%EF%B8%8F-modify-messages)
   - [🗑️ Delete Messages](#%EF%B8%8F-delete-messages)
   - [✏️ Edit Messages](#%EF%B8%8F-edit-messages)
@@ -259,6 +273,31 @@ This example replies to new incoming direct messages. Credentials are saved in
 > [!NOTE]
 > You can use the experimental `useSingleFileAuthState` and `useSqliteAuthState` as an alternative to `useMultiFileAuthState`. However, `useSingleFileAuthState` already includes an internal caching mechanism, so there is no need to wrap `state.keys` with `makeCacheableSignalKeyStore`.
 
+Database-backed auth stores are also included. Each one creates its table/collection/index on first use and returns the usual `{ state, saveCreds }` pair:
+
+```javascript
+import {
+  usePostgresAuthState,
+  useMySQLAuthState,
+  useMongoAuthState,
+  useRedisAuthState,
+  useNekoDBAuth,
+} from "@violetix/baileys";
+
+const { state, saveCreds } = await usePostgresAuthState({
+  connectionString: process.env.DATABASE_URL,
+  table: "baileys_auth", // --- optional
+  session: "default",    // --- optional, isolates multiple accounts
+});
+
+// MySQL:   useMySQLAuthState({ uri: "mysql://..." })
+// MongoDB: useMongoAuthState({ uri: "mongodb://...", dbName: "bot" })
+// Redis:   useRedisAuthState({ uri: "redis://..." })
+// NekoDB:  useNekoDBAuth(nekodbInstance)
+```
+
+These drivers are optional peer dependencies: `pg`, `mysql2`, `mongodb`, `ioredis`, and `@nekodb/client`. Install only the one you use.
+
 ## 🗄️ Implementing Data Store
 
 `makeInMemoryStore` keeps chats, contacts, and messages in memory. For larger deployments,
@@ -355,6 +394,12 @@ and the sections after it.
 
 ## 🛠️ Upstream Fixes & Improvements
 
+- 🧱 Bundled [MessageBuilder v4.7](#-messagebuilder): `Button`, `ButtonV2`, `Carousel`, `AIRich`, `Toolkit`, all section/item factories, native-flow checks, and `MB` as one import.
+- 📞 Added a [VoIP client](#-voice--video-calls-voip): `makeVoipClient()` places voice, video, screen-share, and group calls over the socket you are already logged in with.
+- 🎵 Added [audio stickers](#-audio-sticker): `sendStAudioMessage()` converts image/video to WebP and pairs it with Ogg/Opus audio in one call.
+- 🖼️ Added [HD media](#%EF%B8%8F-hd-image--video) (`hd: true`), [paired image + video](#%EF%B8%8F-image--video), and [group chat themes](#-group-chat-theme) (`setThemeGroup`).
+- 🗄️ Added [database auth stores](#-auth-state) for PostgreSQL, MySQL, MongoDB, Redis, and NekoDB; each returns the usual `{ state, saveCreds }`.
+- ⏰ Added [scheduled-message](#-scheduled-messages) builders, [voice recognition](#%EF%B8%8F-voice-recognition), [status stickers](#-status-stickers), and [HTML mini apps](#%EF%B8%8F-html-mini-apps).
 - 🖼️ Fixed an issue where media could not be sent to newsletters due to an upstream issue.
 - 📁 Reintroduced [`makeInMemoryStore`](#%EF%B8%8F-implementing-data-store) with a minimal ESM adaptation and small adjustments for Baileys v7.
 - 📦 Switched FFmpeg execution from `exec` to `spawn` for safer process handling.
@@ -394,7 +439,10 @@ and the sections after it.
 
 - 📩 Expanded messages support for:
   - 🖼️ [Album Message](#%EF%B8%8F-album-image--video)
+  - 🎵 [Audio Sticker](#-audio-sticker)
   - 👤 [Group Status Message](#%E2%80%8D%E2%80%8D-group-status)
+  - 📸 [Status Stickers](#-status-stickers)
+  - 🎵 [Music Card](#-music-card)
   - 👉🏻 [Interactive Message](#-sending-interactive-messages) (buttons, lists, native flows, templates, carousels).
   - 🎞️ [Status Mention Message](#%EF%B8%8F-status-mention)
   - 📦 [Sticker Pack Message](#-sticker-pack)
@@ -405,6 +453,7 @@ and the sections after it.
   - [🌏 Message with Inline Entities](#-message-with-inline-entities)
   - 📋 [Message with Table](#-message-with-table)
   - 💳 [Payment-related Message](#-sending-payment-messages) (payment requests, invites, orders, invoices).
+  - 💸 [Split Payment & Reminder](#-split-payment--reminder)
 - 📰 Simplified sending messages with ad thumbnail using [`externalAdReply`](#-external-ad-reply), without requiring manual `contextInfo`.
 - 💭 Added support for quoting messages inside channel (newsletter).
 - 🎀 Added support for [custom button icon](#%EF%B8%8F-interactive).
@@ -1115,6 +1164,43 @@ sock.sendMessage(
 );
 ```
 
+### 🎵 Audio Sticker
+A sticker that carries its own sound (`audioStickerMessage` + `stickerMessage.audioMessage`). One call prepares both media and sends them together:
+
+```javascript
+await sock.sendStAudioMessage(jid, {
+  image: "./sticker.webp",              // --- or image: "./anim.mp4" / video: "./anim.mp4"
+  audioUrl: "https://example.com/sound.ogg",
+});
+
+await sock.sendStAudioMessage(jid, {
+  image: "./animation.mp4",
+  audio: "./sound.m4a",
+  audioOptions: { mimetype: "audio/m4a" },
+});
+```
+
+- `sticker` takes a ready WebP. `image` takes an image or MP4; `video` takes a video. All are converted to WebP (video becomes a 512×512 animated WebP).
+- Image conversion uses `sharp` or `@napi-rs/image`. Video conversion needs the optional `fluent-ffmpeg` peer and an `ffmpeg` binary with `libwebp_anim`.
+- Ogg/Opus and MP4/M4A audio are used as-is; other formats, including MP3, are transcoded to Ogg/Opus through FFmpeg.
+- Extra media options go in `stickerOptions` and `audioOptions`.
+
+### 🖼️ HD Image & Video
+Set `hd: true` to send an SD parent plus an HD child linked to it:
+
+```javascript
+await sock.sendMessage(jid, {
+  image: { url: "./photo.jpg" },
+  hd: true,
+  caption: "HD",
+});
+
+await sock.sendMessage(jid, {
+  video: { url: "./clip.mp4" },
+  hd: "./clip-hd.mp4", // --- optional separate HD source; defaults to the same media
+});
+```
+
 ### 🗂️ Document
 
 ```javascript
@@ -1171,6 +1257,19 @@ sock.sendMessage(
   },
 );
 ```
+
+### 🎞️ Image + Video
+Pass both `image` and `video` in one call to send a photo parent plus a linked video child (`MOTION_PHOTO` association):
+
+```javascript
+await sock.sendMessage(jid, {
+  image: { url: "./photo.jpg" },
+  video: { url: "./clip.mp4" },
+  caption: "Tap to play",
+});
+```
+
+The caption stays on the photo. Clients that support the association show the photo as playable; others show two separate messages. This path only activates when both keys are present and `jid` is not an array.
 
 ### 📦 Sticker Pack
 
@@ -1551,6 +1650,55 @@ sock.sendMessage(
 );
 ```
 
+## 🧱 MessageBuilder
+MessageBuilder v4.7 ships inside the package. `MB` (also exported as `MessageBuilder`) carries every builder class plus all section/item factories, enums, native-flow checks, and signature helpers, so one import is enough:
+
+```javascript
+import { MB } from "@violetix/baileys";
+
+await new MB.Button(sock)
+  .setTitle("Menu")
+  .setBody("Pick one")
+  .addReply("Ping", "ping")
+  .send(jid);
+
+const rich = new MB.AIRich(sock);
+rich.addText("*Report*");
+rich.addSection(MB.dividerSection());
+rich.addSection(MB.taskSection({
+  taskId: "job-1",
+  title: "Rendering",
+  status: MB.TaskStatus.RUNNING,
+}));
+await rich.send(jid);
+
+MB.checkNativeFlowButtons([{ name: "single_select" }]);
+```
+
+Every `MB` member is the same function as its named export, and the builder classes expose them as statics too (`Button.checkNativeFlowButtons`, `AIRich.dividerSection`). Named imports keep working:
+
+```javascript
+import {
+  Button, ButtonV2, Carousel, AIRich, Toolkit,
+  MessageBuilder, MB, MESSAGE_BUILDER_VERSION,
+} from "@violetix/baileys";
+```
+
+### 🖥️ HTML Mini Apps
+`sendHtmlApp` wraps HTML in the AI Rich HTML primitive and sends it as an interactive card:
+
+```javascript
+import { checkHtmlApp, sendHtmlApp } from "@violetix/baileys";
+
+checkHtmlApp(html, { height: 420 });
+await sendHtmlApp(sock, jid, "<h1>Hello</h1>", {
+  title: "Mini App",
+  height: 420,
+});
+```
+
+`checkHtmlApp(html, { height })` validates the payload before sending (`HTML_APP_BYTE_BUDGET` is 960 KB). `htmlSection(html, options)` builds the same section for use inside an `AIRich` message. Multiplayer helpers (`htmlMultiplayerPrelude`, `withHtmlMultiplayer`) are exported from `Utils/html-multiplayer.js`.
+
 ## 💳 Sending Payment Messages
 
 ### ➕ Invite Payment
@@ -1598,6 +1746,40 @@ sock.sendMessage(jid, {
   requestPaymentFrom: "0@s.whatsapp.net",
 });
 ```
+
+### 💸 Split Payment & Reminder
+Both render as their own Android bubbles. Amounts are human numbers; the wire value is scaled by `offset` (default 1000).
+
+```javascript
+await sock.sendMessage(jid, {
+  splitPayment: {
+    splitId: "split-1",
+    total: 90000,
+    currency: "IDR",
+    description: "Dinner",
+    requesterJid: sock.user.id,
+    participants: [
+      { jid: "628111@s.whatsapp.net", amount: 30000 },
+      { jid: "628222@s.whatsapp.net", amount: 30000 },
+    ],
+  },
+});
+
+await sock.sendMessage(jid, {
+  splitPaymentUpdate: { splitId: "split-1", participantJid: "628111@s.whatsapp.net" },
+});
+
+await sock.sendMessage(jid, {
+  paymentReminder: {
+    reminderId: "reminder-1",
+    description: "Monthly rent",
+    amount: 1500000,
+    currency: "IDR",
+  },
+});
+```
+
+The builders are exported too: `buildSplitPayment`, `buildSplitPaymentUpdate`, `buildPaymentReminder`.
 
 ## 👁️ Other Message Options
 
@@ -1785,6 +1967,119 @@ sock.sendMessage(jid, {
 });
 ```
 
+### 🎵 Music Card
+`music` builds a `musicMessage` with embedded music metadata. `songUri` and `artworkUri` must point at WhatsApp/Meta hosts:
+
+```javascript
+await sock.sendMessage(jid, {
+  music: {
+    songId: "123456789",
+    title: "Song title",
+    author: "Artist",
+    songUri: "https://mmg.whatsapp.net/...",
+    artworkUri: "https://mmg.whatsapp.net/...",
+  },
+});
+```
+
+For a plain audio bubble with artwork, title, and artist, use `song` instead:
+
+```javascript
+await sock.sendMessage(jid, {
+  song: {
+    audio: { url: "./track.mp3" },
+    artwork: { url: "./cover.jpg" },
+    title: "Song title",
+    author: "Artist",
+    url: "https://example.com/track",
+  },
+});
+```
+
+### 📸 Status Stickers
+Image and video statuses can carry tappable stickers: location, channel, link, music, or an embedded message. Positions are fractions of the media, not pixels:
+
+```javascript
+import { locationSticker, linkSticker, StatusLinkType } from "@violetix/baileys";
+
+await sock.sendMessage("status@broadcast", {
+  image: { url: "./trip.jpg" },
+  caption: "Weekend",
+  statusStickers: [
+    locationSticker({
+      latitude: -6.2088,
+      longitude: 106.8456,
+      name: "Jakarta",
+      area: { x: 0.1, y: 0.72, width: 0.5, height: 0.1 },
+    }),
+    linkSticker({
+      url: "https://example.com/blog",
+      title: "Read it",
+      linkType: StatusLinkType.RASTERIZED_LINK_FULL_URL,
+      area: { x: 0.1, y: 0.06, width: 0.8, height: 0.09 },
+    }),
+  ],
+});
+```
+
+Use `statusStickers`, not `stickers` (that key builds sticker packs). Only image and video statuses accept them. Read them back with `readStickers(message)`.
+
+| Builder | Places | Needs |
+|---|---|---|
+| `locationSticker` | `location` | `latitude`, `longitude`, optional `name` |
+| `channelSticker` | `newsletter` | `jid` ending in `@newsletter` |
+| `linkSticker` | `tapAction` + `statusLinkType` | `url`, optional `title` |
+| `musicSticker` | `embeddedContent.embeddedMusic` | `songId` or `mediaId`, plus track fields |
+| `messageSticker` | `embeddedContent.embeddedMessage` | embedded `message` |
+
+`stickerArea({ x, y, width, height })` builds the four corners manually. Missing area defaults to `STICKER_DEFAULT_AREA`.
+
+### 🖼️ Social Preview
+`socialPreview` adds link-preview social fields to a text message:
+
+```javascript
+import { SocialMediaPostType } from "@violetix/baileys";
+
+await sock.sendMessage(jid, {
+  text: "https://example.com/reel",
+  socialPreview: {
+    postType: SocialMediaPostType.REEL,
+    videoUrl: "https://example.com/reel.mp4",
+    videoCaption: "Reel caption",
+    durationSeconds: 30,
+  },
+});
+```
+
+> [!NOTE]
+> This is mainly for decoding what Meta sends. WhatsApp clients do not render these fields from messages you send, and the message needs a matched link for anything to attach.
+
+### 🎨 Group Chat Theme
+`setThemeGroup` sends `protocolMessage.chatThemeSetting` to a group. Aliases `setThemGroup` and `setTgemGroup` remain available.
+
+```javascript
+// --- catalog: { themes, bubbles, animatedWallpapers, usage }
+await sock.setThemeGroup(groupJid, "example");
+
+await sock.setThemeGroup(groupJid, { theme: "pink" });
+await sock.setThemeGroup(groupJid, { theme: "royal-blue-tonal" });
+await sock.setThemeGroup(groupJid, { theme: "pink", bubble: "royal-blue" });
+await sock.setThemeGroup(groupJid, { color: "#ff69b4" });
+await sock.setThemeGroup(groupJid, { wallpaper: "./wallpaper.jpg" });
+await sock.setThemeGroup(groupJid, {
+  animatedWallpaper: "aurora",
+  bubble: "pink",
+  dimLevel: 0.2,
+});
+await sock.setThemeGroup(groupJid, { reset: true });
+```
+
+- `theme` accepts a catalog name, `#RRGGBB`, image path/URL, `Buffer`, or media object.
+- `bubble` accepts a catalog bubble name; `animatedWallpaper` accepts `gradient`, `iridescent`, `aurora`, or `lava-lamp`.
+- `dimLevel` is `0`–`1`.
+- Wallpaper/video conversion needs `ffmpeg`; video wallpapers become a static first-frame JPEG.
+- The helper only checks that the JID is a group. Admin/owner rights are still enforced by WhatsApp.
+
 ## ♻️ Modify Messages
 
 ### 🗑️ Delete Messages
@@ -1810,6 +2105,109 @@ sock.sendMessage(jid, {
   edit: message.key,
 });
 ```
+
+## ⏰ Scheduled Messages
+WhatsApp schedules by sending the already-encrypted message immediately and letting the server release the key at the chosen time. The wrapper is `conditionalRevealMessage`; the key travels in a `<meta type="scheduled_message">` node.
+
+```javascript
+import {
+  encodeScheduledMessage,
+  decodeScheduledMessage,
+  buildScheduledMsgMetaNode,
+  buildUnscheduleProtocolMessage,
+  isScheduledTimeValid,
+  SCHEDULED_MSG_WINDOW,
+} from "@violetix/baileys";
+
+const at = Math.floor(Date.now() / 1000) + 3600;
+if (!isScheduledTimeValid(at)) throw new Error("outside the allowed window");
+
+const scheduled = encodeScheduledMessage({ conversation: "sent later" });
+// { revealKey, revealKeyId, encIv, encPayload, message: { conditionalRevealMessage } }
+
+const meta = buildScheduledMsgMetaNode({
+  scheduledTimestampS: at,
+  revealKeyId: scheduled.revealKeyId,
+  revealKey: scheduled.revealKey,
+});
+
+await sock.relayMessage(jid, scheduled.message, {
+  messageId: sock.generateMessageTag(),
+  additionalNodes: [meta],
+});
+```
+
+Decode with the reveal key, and cancel with a protocol message:
+
+```javascript
+const message = decodeScheduledMessage(received.message, revealKey);
+await sock.relayMessage(jid, buildUnscheduleProtocolMessage(scheduledKey), { messageId });
+```
+
+| | Chat | Channel |
+|---|---|---|
+| Earliest | 10 minutes ahead | 10 minutes ahead |
+| Latest | 14 days | 30 days |
+| Per chat | 30 scheduled | 30 |
+| Media per schedule | 1 | 1 |
+
+> [!WARNING]
+> WhatsApp gates this feature per account (`scheduled_messages_sender_enabled`, `scheduled_messages_receiver_enabled`). The wire format matches the client, but the server may reject or ignore it until the feature is enabled. Treat it as experimental.
+
+## 🎙️ Voice Recognition
+`bindVoiceRecognition` listens for voice notes, transcribes them, and emits `voice.transcription` plus `voice.command` when a wake phrase matches or the note quotes your own message:
+
+```javascript
+import { bindVoiceRecognition } from "@violetix/baileys";
+
+const unbind = bindVoiceRecognition(sock, {
+  getMessage, // --- used to resolve quoted messages
+  logger,
+  voiceRecognition: {
+    enabled: true,
+    transcribe: async ({ buffer, mimetype }) => myTranscriber(buffer, mimetype),
+    wakePhrases: ["hey bot", "ok bot"],
+    pttOnly: true,        // --- default true
+    maxDuration: 60,      // --- seconds
+    maxBytes: 16 * 1024 * 1024,
+    allowFromMe: false,
+  },
+});
+
+sock.ev.on("voice.command", ({ commandText, senderJid, chatJid }) => {
+  console.log(senderJid, "said:", commandText);
+});
+
+// later: unbind();
+```
+
+Pure helpers are exported for custom pipelines: `normalizeVoiceText`, `matchVoiceWakePhrase`, `removeVoiceWakePhrase`.
+
+## 📞 Voice & Video Calls (VoIP)
+`makeVoipClient` reuses the socket you are already logged in with. It never opens a second session or QR.
+
+```javascript
+import { makeVoipClient } from "@violetix/baileys";
+
+const voip = await makeVoipClient(sock, {
+  wasmPath: "./assets/wasm/whatsapp.wasm", // --- required unless wasmBinary is supplied
+});
+
+const call = await voip.call("628123456789", {
+  audioSource: "./voice.opus", // --- or "silence"
+});
+
+call.on("ended", reason => console.log("call ended:", reason));
+await call.end();
+
+// group call
+const groupCall = await voip.callGroup(groupJid);
+```
+
+`call()` returns an `ActiveCall` with `play()`, `playVideo()`, `mute()`, `startScreenShare()`, `stopScreenShare()`, and `end()`. Group calls also support `joinGroupCall(invite)`. `VoipClient`, `ActiveCall`, `CallState`, `AudioFeeder`, `VideoFeeder`, and `VIDEO_FORMAT_I420` are exported.
+
+> [!NOTE]
+> VoIP needs the WhatsApp Web WASM engine (`whatsapp.wasm`, `loader.js`, `worker-modules.js`) under `assets/wasm/`, or a `wasmPath`/`wasmBinary`. This is experimental and depends on the WASM build you supply.
 
 ## 🧰 Additional Contents
 
