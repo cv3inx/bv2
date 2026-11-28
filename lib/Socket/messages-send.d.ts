@@ -1,3 +1,15 @@
+export function buildMemberLabelMessage(jid: string, memberLabel?: string | null): {
+    label: string;
+    content: any;
+    node: {
+        tag: string;
+        attrs: {
+            tag_reason: 'user_update' | 'user_delete';
+            appdata: 'member_tag';
+        };
+        content: undefined;
+    };
+};
 export function makeMessagesSocket(config: any): {
     userDevicesCache: any;
     devicesMutex: {
@@ -43,7 +55,29 @@ export function makeMessagesSocket(config: any): {
     }>;
     getUSyncDevices: (jids: any, useCache: any, ignoreZeroDevices: any) => Promise<any[]>;
     messageRetryManager: MessageRetryManager | null;
-    updateMemberLabel: (jid: any, memberLabel: any) => Promise<any>;
+    updateMemberLabel: (jid: string, memberLabel?: string | null, options?: {
+        additionalNodes?: any[];
+    }) => Promise<{
+        jid: string;
+        label: string;
+        messageId: string;
+    }>;
+    removeMemberLabel: (jid: string, options?: {
+        additionalNodes?: any[];
+    }) => Promise<{
+        jid: string;
+        label: string;
+        messageId: string;
+    }>;
+    label: (jid: string, memberLabel?: string | null, options?: {
+        additionalNodes?: any[];
+    }) => Promise<{
+        jid: string;
+        label: string;
+        messageId: string;
+    }>;
+    resetGroupSenderKey: (jid: string) => Promise<{ jid: string; cleared: number; devices: string[] }>;
+    outboundResendCache: { get(key: any): any; set(key: any, value: any): any; del(key: any): any };
     sendHD: (jid: string, content: {
         image?: any;
         video?: any;

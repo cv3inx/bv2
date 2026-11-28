@@ -71,6 +71,11 @@ export function makeSocket(config: any): {
         jid: any;
         username: string | undefined;
     }[]>;
+    getUsernames: (...jids: any[]) => Promise<{
+        jid: any;
+        username: string;
+    }[]>;
+    cancelPairingCode: () => boolean;
     checkUsername: (username: string, includeSuggestions?: boolean, sessionId?: string) => Promise<{
         available: boolean;
         username: string;

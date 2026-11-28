@@ -121,7 +121,7 @@ test('F29: opening a connection follows the owner channel and handles follow fai
                     return { content: [{ tag: 'result', content: Buffer.from('{"data":{"xwa2_newsletter_join_v2":{}}}') }] };
                 }
             }) }
-            : await import(new URL(specifier, url));
+            : await import(specifier.startsWith('.') ? new URL(specifier, url) : specifier);
         return new vm.SyntheticModule(Object.keys(exports), function () {
             for (const [name, value] of Object.entries(exports)) this.setExport(name, value);
         });

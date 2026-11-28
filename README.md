@@ -398,6 +398,10 @@ and the sections after it.
 - 📞 Added a [VoIP client](#-voice--video-calls-voip): `makeVoipClient()` places voice, video, screen-share, and group calls over the socket you are already logged in with.
 - 🎵 Added [audio stickers](#-audio-sticker): `sendStAudioMessage()` converts image/video to WebP and pairs it with Ogg/Opus audio in one call.
 - 🖼️ Added [HD media](#%EF%B8%8F-hd-image--video) (`hd: true`), [paired image + video](#%EF%B8%8F-image--video), and [group chat themes](#-group-chat-theme) (`setThemeGroup`).
+- 🏷️ Added member labels (`updateMemberLabel`, `removeMemberLabel`, `label`, `resetGroupSenderKey`), spam reporting (`reportSpam` + `SPAM_FLOWS`), and account helpers (`checkAccountHealth`, `fetchAbout`, `getServerProps`, `fetchPushSettings`).
+- 📰 Completed the newsletter surface (`newsletterFetchMessageUpdates`, `newsletterPinMessages`, `newsletterUpdateUserSetting`, admin invites, directory lists, insights and more) and newsletter metadata on incoming stanzas (`newsletterMeta`, `newsletter-admin-profile.update`).
+- 🖇️ Added rich link cards (`richLink`), HD link thumbnails, retryable-NACK resends, and group history toggle app-state events.
+
 - 🗄️ Added [database auth stores](#-auth-state) for PostgreSQL, MySQL, MongoDB, Redis, and NekoDB; each returns the usual `{ state, saveCreds }`.
 - ⏰ Added [scheduled-message](#-scheduled-messages) builders, [voice recognition](#%EF%B8%8F-voice-recognition), [status stickers](#-status-stickers), and [HTML mini apps](#%EF%B8%8F-html-mini-apps).
 - 🖼️ Fixed an issue where media could not be sent to newsletters due to an upstream issue.
@@ -2086,6 +2090,46 @@ await sock.setThemeGroup(groupJid, { reset: true });
 - `dimLevel` is `0`–`1`.
 - Wallpaper/video conversion needs `ffmpeg`; video wallpapers become a static first-frame JPEG.
 - The helper only checks that the JID is a group. Admin/owner rights are still enforced by WhatsApp.
+
+### 🏷️ Member Labels
+`updateMemberLabel` sets your tag inside one group; `removeMemberLabel` clears it. Both return `{ jid, label, messageId }`.
+
+```javascript
+await sock.updateMemberLabel(groupJid, "@violetix");
+await sock.removeMemberLabel(groupJid);
+await sock.label(groupJid, "tester"); // alias
+```
+
+Labels are cut to `MEMBER_LABEL_MAX_LENGTH` (30) characters. Empty input sends the delete form (`tag_reason=user_delete`).
+
+### 🚫 Report Spam
+`reportSpam` sends an IQ in the `spam` namespace. Pick a flow from `SPAM_FLOWS` to tell the server which UI path started it.
+
+```javascript
+import { SPAM_FLOWS } from "@violetix/baileys";
+
+await sock.reportSpam(jid);
+await sock.reportSpam(jid, { flow: SPAM_FLOWS.MessageMenu, isKnownChat: true });
+```
+
+The result is `{ jid, flow, reported: true, node }`; a rejection throws with the server's code and text.
+
+### 🖇️ Rich Link Cards
+`richLink` builds a text message with a card you control, including an uploaded HD thumbnail when `large` is not `false`.
+
+```javascript
+await sock.sendMessage(jid, {
+  richLink: {
+    url: "https://example.com",
+    title: "Example",
+    description: "Hand-built card",
+    image: "./cover.jpg",
+    large: true,
+  },
+});
+```
+
+Thumbnails need `ffmpeg` plus an upload function; without an image library the card falls back to a small inline jpeg.
 
 ## ♻️ Modify Messages
 

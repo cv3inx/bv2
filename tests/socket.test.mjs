@@ -5,6 +5,8 @@ import vm from 'node:vm';
 import { Boom } from '@hapi/boom';
 import * as binary from '../lib/WABinary/index.js';
 import { makeKeyedMutex, makeMutex } from '../lib/Utils/make-mutex.js';
+import { senderKeyResetSummary } from '../lib/Utils/sender-key-memory.js';
+import { TTLCache } from '../lib/Utils/ttl-cache.js';
 import { generateWAMessageContent, hashImagePollOption } from '../lib/Utils/messages.js';
 import { proto } from '../WAProto/index.js';
 
@@ -12,7 +14,8 @@ const logger = Object.fromEntries(['trace', 'debug', 'info', 'warn', 'error'].ma
 const nextTurn = () => new Promise(resolve => setImmediate(resolve));
 const sendSource = readFileSync(new URL('../lib/Socket/messages-send.js', import.meta.url), 'utf8')
     .replace(/^import .*;\r?\n/gm, '')
-    .replace('export const makeMessagesSocket', 'const makeMessagesSocket');
+    .replace(/^export /gm, '')
+    .replace('const const makeMessagesSocket', 'const makeMessagesSocket');
 
 // Evaluate the real socket factory with transport, crypto and storage boundaries replaced.
 // No connection or real credentials are used by these regression tests.
@@ -103,7 +106,8 @@ function makeSendHarness() {
         Buffer, console, process, setImmediate, setTimeout, clearTimeout, Boom, proto,
         ...binary, makeMutex, makeKeyedMutex, USyncQuery, USyncUser,
         makeNewsletterSocket: () => sock,
-        DEFAULT_CACHE_TTLS: {}, getWAUploadToServer: () => {}, bindWaitForEvent: () => {},
+        DEFAULT_CACHE_TTLS: {}, MAX_OUTBOUND_RESEND_ENTRIES: 512, MEMBER_LABEL_MAX_LENGTH: 30, TTLCache, senderKeyResetSummary,
+        getWAUploadToServer: () => {}, bindWaitForEvent: () => {},
         assertMeId: creds => creds.me.id,
         normalizeMessageContent: message => message,
         encodeNewsletterMessage: () => Buffer.from('newsletter'),
@@ -465,4 +469,21 @@ test('building image poll content by hand without hashes is refused', async () =
         generateWAMessageContent({ imagePoll: { name: 'p', options: [{ optionName: 'a' }] } }, { logger }),
         /must be prepared with hashImagePollOption/
     );
+});
+
+test('outbound resend cache keeps the last payload for a retryable nack', async () => {
+    const { socket } = makeSendHarness();
+    await socket.relayMessage('123@g.us', { conversation: 'cached' }, { messageId: 'abc' });
+    const remembered = socket.outboundResendCache.get('abc');
+    assert.equal(remembered.jid, '123@g.us');
+    assert.deepEqual(remembered.message, { conversation: 'cached' });
+});
+
+test('resetGroupSenderKey only accepts groups and reports what it cleared', async () => {
+    const { socket, stored } = makeSendHarness();
+    stored['sender-key-memory'] = { '123@g.us': { '300:1@lid': true } };
+    await assert.rejects(() => socket.resetGroupSenderKey('123@s.whatsapp.net'), /needs a group jid/);
+    const summary = await socket.resetGroupSenderKey('123@g.us');
+    assert.deepEqual(summary, { jid: '123@g.us', cleared: 1, devices: ['300:1@lid'] });
+    assert.equal(stored['sender-key-memory']['123@g.us'], null);
 });

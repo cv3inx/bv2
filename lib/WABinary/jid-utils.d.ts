@@ -4,6 +4,7 @@ export const SERVER_JID: "server@c.us";
 export const PSA_WID: "0@c.us";
 export const STORIES_JID: "status@broadcast";
 export const META_AI_JID: "13135550002@c.us";
+export const LOCATION_BROADCAST_JID: "location@broadcast";
 export const WAJIDDomains: any;
 export function getServerFromDomainType(initialServer: any, domainType: any): any;
 export function jidEncode(user: any, server: any, device: any, agent: any): string;
@@ -20,7 +21,8 @@ export function isLidUser(jid: any): any;
 export function isJidBroadcast(jid: any): any;
 export function isJidGroup(jid: any): any;
 export function isJidStatusBroadcast(jid: any): boolean;
-export function isJidNewsletter(jid: any): any;
+
+export function isJidLocationBroadcast(jid: any): boolean;export function isJidNewsletter(jid: any): any;
 export function isHostedPnUser(jid: any): any;
 export function isHostedLidUser(jid: any): any;
 export function isJidBot(jid: any): any;

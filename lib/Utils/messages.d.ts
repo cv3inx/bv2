@@ -19,7 +19,24 @@ export function getAggregateResponsesInEventMessage({ eventResponses }: {
 }, meId: any): any[];
 export function extractUrlFromText(text: any): any;
 export function generateLinkPreviewIfRequired(text: any, getUrlInfo: any, logger: any): Promise<any>;
+export const FUTURE_PROOF_MESSAGE_KEYS: string[];
+export function prepareLinkThumbnail(image: any, options: any, { thumbnailWidth, upload }?: {
+    thumbnailWidth?: number;
+    upload?: boolean;
+}): Promise<{
+    jpegThumbnail: Buffer;
+    highQualityThumbnail?: {
+        directPath: any;
+        mediaKey: any;
+        mediaKeyTimestamp: number;
+        fileSha256: any;
+        fileEncSha256: any;
+        width: number;
+        height: number;
+    };
+}>;
 export function hashImagePollOption(optionName: any, fileSha256?: Uint8Array | null): string;
+export const getPollOptionHash: typeof hashImagePollOption;
 export function prepareWAMessageMedia(message: any, options: any): Promise<proto.Message>;
 export function prepareDisappearingMessageSettingContent(ephemeralExpiration: any): proto.Message;
 export function generateForwardMessageContent(message: any, forceForward: any): any;

@@ -1,4 +1,4 @@
-export function makeEventBuffer(logger: any): {
+export function makeEventBuffer(logger: any, maxListeners?: number): {
     process(handler: any): () => void;
     emit(event: any, evData: any): any;
     isBuffering(): boolean;
@@ -10,4 +10,5 @@ export function makeEventBuffer(logger: any): {
     removeAllListeners: (...args: any[]) => any;
     destroy(): void;
 };
+export const DEFAULT_MAX_EVENT_LISTENERS: 64;
 //# sourceMappingURL=event-buffer.d.ts.map

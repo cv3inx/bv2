@@ -37,6 +37,9 @@ export namespace DEFAULT_CACHE_TTLS {
     let USER_DEVICES: number;
 }
 export const DEFAULT_CACHE_MAX_KEYS: number;
+export const MAX_OUTBOUND_RESEND_ENTRIES: 512;
+export const MEMBER_LABEL_MAX_LENGTH: 30;
+export const PAIRING_RESPONSE_GRACE_MS: 30000;
 export namespace DEFAULT_CONNECTION_CONFIG {
     export { version };
     export let browser: any[];

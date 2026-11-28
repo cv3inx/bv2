@@ -1,5 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createDecipheriv } from 'node:crypto';
+import { promises as fs } from 'node:fs';
+import { MEDIA_HKDF_KEY_MAPPING, MEDIA_PATH_MAP } from '../lib/Defaults/index.js';
+import { encryptedStream, getMediaKeys } from '../lib/Utils/messages-media.js';
 import {
     CHAT_ANIMATED_WALLPAPER_PRESETS,
     CHAT_BUBBLE_PRESETS,
@@ -118,4 +122,23 @@ test('theme and bubble catalogs contain every WA Web scheme', () => {
     assert.equal(catalog.bubbles['sunset-orange'], 'Sunset-Orange');
     assert.deepEqual(catalog.animatedWallpapers, CHAT_ANIMATED_WALLPAPER_PRESETS);
     assert.equal(catalog.animatedWallpapers['lava-lamp'], 'lavaLamp');
+});
+
+test('chat wallpaper uploads use the Chat Wallpaper HKDF info and wallpaper path', async () => {
+    const plaintext = Buffer.from('wallpaper-pixels');
+    const uploaded = await encryptedStream(plaintext, 'chat-wallpaper', {}, 'Chat Wallpaper');
+    try {
+        const bytes = await fs.readFile(uploaded.encFilePath);
+        const keys = await getMediaKeys(uploaded.mediaKey, 'chat-wallpaper', 'Chat Wallpaper');
+        const decipher = createDecipheriv('aes-256-cbc', keys.cipherKey, keys.iv);
+        const decrypted = Buffer.concat([decipher.update(bytes.subarray(0, bytes.length - 10)), decipher.final()]);
+        assert.deepEqual(decrypted, plaintext);
+        assert.equal(MEDIA_PATH_MAP['chat-wallpaper'], '/mms/chat-wallpaper-image');
+        // WA wraps mapped types as `WhatsApp <name> Keys`; wallpapers use the bare info, so no mapping entry.
+        assert.equal(MEDIA_HKDF_KEY_MAPPING['chat-wallpaper'], undefined);
+        assert.notDeepEqual(await getMediaKeys(uploaded.mediaKey, 'chat-wallpaper'), keys);
+    }
+    finally {
+        await fs.rm(uploaded.encFilePath, { force: true });
+    }
 });

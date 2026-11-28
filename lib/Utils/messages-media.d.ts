@@ -1,5 +1,5 @@
 /** generates all the keys required to encrypt/decrypt & sign a media message */
-export function getMediaKeys(buffer: any, mediaType: any): Promise<{
+export function getMediaKeys(buffer: any, mediaType: any, hkdfInfo?: string): Promise<{
     iv: any;
     cipherKey: any;
     macKey: any;
@@ -68,7 +68,7 @@ export interface MediaDownloadOptions {
     host?: string;
 }
 export function getHttpStream(url: any, options?: MediaFetchOptions): Promise<any>;
-export function encryptedStream(media: any, mediaType: any, { logger, saveOriginalFileIfRequired, opts }?: MediaEncryptionOptions): Promise<{
+export function encryptedStream(media: any, mediaType: any, { logger, saveOriginalFileIfRequired, opts }?: MediaEncryptionOptions, hkdfInfo?: string): Promise<{
     mediaKey: any;
     originalFilePath: any;
     encFilePath: any;

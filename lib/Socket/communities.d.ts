@@ -117,7 +117,7 @@ export function makeCommunitiesSocket(config: any): {
      * @param key the key of the invite message, or optionally only provide the jid of the person who sent the invite
      * @param inviteMessage the message to accept
      */
-    communityAcceptInviteV4: (...args: any[]) => Promise<any>;
+    communityAcceptInviteV4: (key: string | { remoteJid?: string; id?: string }, inviteMessage: any) => Promise<any>;
     communityGetInviteInfo: (code: any) => Promise<{
         id: any;
         subject: any;

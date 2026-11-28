@@ -1,3 +1,4 @@
+import type { NewsletterAddOnGroup, NewsletterEnforcement } from './newsletter.js';
 export default makeWASocket;
 declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig): {
     /** from ./interop.js */
@@ -495,7 +496,7 @@ declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig)
     communityRevokeInvite: (jid: any) => Promise<any>;
     communityAcceptInvite: (code: any) => Promise<any>;
     communityRevokeInviteV4: (communityJid: any, invitedJid: any) => Promise<boolean>;
-    communityAcceptInviteV4: (...args: any[]) => Promise<any>;
+    communityAcceptInviteV4: (key: string | { remoteJid?: string; id?: string }, inviteMessage: any) => Promise<any>;
     communityGetInviteInfo: (code: any) => Promise<{
         id: any;
         subject: any;
@@ -596,7 +597,7 @@ declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig)
     };
     issuePrivacyTokens: (jids: any, timestamp: any) => Promise<any>;
     assertSessions: (jids: any, force: any) => Promise<boolean>;
-    relayMessage: (jid: any, message: any, { messageId: msgId, participant, additionalAttributes, additionalNodes, useUserDevicesCache, useCachedGroupMetadata, addBizAttributes, statusJidList, statusPrivacy }: {
+    relayMessage: (jid: any, message: any, { messageId: msgId, participant, additionalAttributes, additionalNodes, useUserDevicesCache, useCachedGroupMetadata, addBizAttributes, statusJidList, statusPrivacy, mediaType: forcedMediaType, messageType: forcedMessageType }: {
         messageId: any;
         participant: any;
         additionalAttributes: any;
@@ -606,6 +607,8 @@ declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig)
         addBizAttributes: any;
         statusJidList: any;
         statusPrivacy: any;
+        mediaType?: string;
+        messageType?: string;
     }) => Promise<any>;
     sendReceipt: (jid: any, participant: any, messageIds: any, type: any) => Promise<void>;
     sendReceipts: (keys: any, type: any) => Promise<void>;
@@ -633,7 +636,11 @@ declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig)
         shouldIncludeDeviceIdentity: boolean;
     }>;
     getUSyncDevices: (jids: any, useCache: any, ignoreZeroDevices: any) => Promise<any[]>;
-    updateMemberLabel: (jid: any, memberLabel: any) => Promise<any>;
+    updateMemberLabel: (jid: any, memberLabel: any, options?: any) => Promise<{ jid: any; label: string; messageId: any }>;
+    removeMemberLabel: (jid: any, options?: any) => Promise<{ jid: any; label: string; messageId: any }>;
+    resetGroupSenderKey: (jid: string) => Promise<{ jid: string; cleared: number; devices: string[] }>;
+    label: (jid: any, memberLabel: any, options?: any) => Promise<{ jid: any; label: string; messageId: any }>;
+    outboundResendCache: { get(key: any): any; set(key: any, value: any): any; del(key: any): any };
     sendHD: (jid: string, content: {
         image?: any;
         video?: any;
@@ -682,6 +689,135 @@ declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig)
     newsletterMetadata: (type: any, key: any) => Promise<any>;
     newsletterFollow: (jid: any) => Promise<any>;
     newsletterUnfollow: (jid: any) => Promise<any>;
+    newsletterUpdateUserSetting: (jid: string, type: 'ADMIN_NOTIFICATIONS' | 'FOLLOWER_NOTIFICATIONS', value: boolean) => Promise<{
+        id: string;
+        state?: string;
+    }>;
+    newsletterUpdateReactions: (jid: string, setting: 'ALL' | 'BASIC' | 'NONE' | 'BLOCKLIST') => Promise<any>;
+    newsletterFetchMessageUpdates: (jid: string, options?: {
+        count?: number;
+        since?: number;
+        before?: string | number;
+        after?: string | number;
+    }) => Promise<{
+        jid: string;
+        messages: { [k: string]: any }[];
+    }>;
+    newsletterQuestionResponses: (jid: string, serverId: string | number, options?: {
+        count?: number;
+        before?: string;
+        filter?: 'contacts' | 'replied' | 'starred';
+        searchText?: string;
+    }) => Promise<{
+        jid: string;
+        serverId: number;
+        responses: {
+            id?: string;
+            t?: number;
+            isSender: boolean;
+            responseServerId?: string;
+            sender: {
+                lid?: string;
+                notifyName?: string;
+                pictureDirectPath?: string;
+            };
+            replied: boolean;
+            starred: boolean;
+            message?: any;
+        }[];
+    }>;
+    newsletterMyAddOns: (options?: {
+        limit?: number;
+        jid?: string;
+    }) => Promise<NewsletterAddOnGroup[]>;
+    newsletterStatusMyAddOns: (options?: {
+        limit?: number;
+        jid?: string;
+    }) => Promise<NewsletterAddOnGroup[]>;
+    newsletterAdminCapabilities: (jid: string) => Promise<string[]>;
+    newsletterEnforcements: (jid: string, locale?: string) => Promise<{
+        adminProfiles: NewsletterEnforcement[];
+        profilePictureDeletions: NewsletterEnforcement[];
+        suspensions: NewsletterEnforcement[];
+        violatingMessages: NewsletterEnforcement[];
+        geoSuspensions: NewsletterEnforcement[];
+    }>;
+    newsletterReports: (locale?: string) => Promise<any[]>;
+    newsletterAppealReport: (reportId: string | number, reason: string) => Promise<any>;
+    newsletterCanPostStatus: (jid: string) => Promise<{
+        canPost: boolean;
+        canPostMusic: boolean;
+        capabilities: string[];
+    }>;
+    newsletterAdminInfo: (jid: string) => Promise<{
+        id: string;
+        adminCount: number;
+        adminProfile?: {
+            id?: string;
+            name?: string;
+            picture?: {
+                id?: string;
+                directPath?: string;
+            };
+        };
+        adminProfilesEnabled: boolean;
+    }>;
+    newsletterPollVoters: (jid: string, serverId: string | number, options?: {
+        limit?: number;
+        voteHash?: string;
+    }) => Promise<any>;
+    newsletterReactionSenders: (jid: string, serverId: string | number) => Promise<any>;
+    newsletterPinMessages: (jid: string, serverIds: (string | number)[] | string | number) => Promise<any>;
+    newsletterUnpinMessages: (jid: string, serverIds: (string | number)[] | string | number) => Promise<any>;
+    newsletterLabelAiContent: (jid: string, serverId: string | number, messageType?: 'MESSAGE' | 'STATUS') => Promise<any>;
+    newsletterLabelPaidPartnership: (jid: string, serverId: string | number, messageType?: 'MESSAGE' | 'STATUS') => Promise<any>;
+    newsletterCreateAdminInvite: (jid: string, userJid: string) => Promise<any>;
+    newsletterRevokeAdminInvite: (jid: string, userJid: string) => Promise<any>;
+    newsletterAcceptAdminInvite: (jid: string) => Promise<any>;
+    newsletterDirectoryList: (options?: {
+        view?: 'RECOMMENDED' | 'NEW' | 'POPULAR' | 'FEATURED' | 'TRENDING';
+        categories?: string[];
+        countryCodes?: string[];
+        limit?: number;
+        cursorToken?: string;
+        fetchStatusMetadata?: boolean;
+    }) => Promise<any>;
+    newsletterDirectorySearch: (searchText: string, options?: {
+        categories?: string[];
+        limit?: number;
+        cursorToken?: string;
+        fetchStatusMetadata?: boolean;
+    }) => Promise<any>;
+    newsletterDirectoryCategories: (options?: {
+        categories?: string[];
+        countryCode?: string;
+        perCategoryLimit?: number;
+        fetchStatusMetadata?: boolean;
+    }) => Promise<any>;
+    newsletterSendPollVote: (jid: string, parentServerId: string | number, options: string[] | string) => Promise<{
+        id: string;
+    }>;
+    newsletterInsights: (jid: string, options?: {
+        metrics?: string[];
+    }) => Promise<any>;
+    newsletterFollowers: (jid: string, options?: {
+        count?: number;
+    }) => Promise<any>;
+    newsletterPendingAdminInvites: (jid: string) => Promise<{
+        id?: string;
+        phoneNumber?: string;
+    }[]>;
+    newsletterQuestionResponseState: (jid: string, serverId: string | number, responseServerId: string | number, state: 'HIDDEN' | 'VISIBLE') => Promise<any>;
+    newsletterRecommended: (options?: {
+        limit?: number;
+        countryCodes?: string[];
+        fetchStatusMetadata?: boolean;
+    }) => Promise<any>;
+    newsletterSimilar: (jid: string, options?: {
+        limit?: number;
+        countryCodes?: string[];
+        fetchStatusMetadata?: boolean;
+    }) => Promise<any>;
     newsletterMute: (jid: any) => Promise<any>;
     newsletterUnmute: (jid: any) => Promise<any>;
     newsletterUpdateName: (jid: any, name: any) => Promise<any>;
@@ -858,6 +994,70 @@ declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig)
     updateReadReceiptsPrivacy: (value: any) => Promise<void>;
     updateGroupsAddPrivacy: (value: any) => Promise<void>;
     updateDefaultDisappearingMode: (duration: any) => Promise<void>;
+    reportSpam: (jid: any, options?: any) => Promise<{ jid: string; flow: string; reported: true; node: any }>;
+    checkAccountHealth: (jid: string) => Promise<{
+        jid: string;
+        exists: boolean;
+        isBusiness: boolean;
+        verifiedName: string | null;
+        about: string | null;
+        hasProfilePhoto: boolean;
+        self: {
+            capped: boolean;
+            warned: boolean;
+            unlimited: boolean;
+            remaining: number | null;
+        } | null;
+        notes: string[];
+    }>;
+    fetchProps: () => Promise<Record<string, string>>;
+    getServerProps: (options?: { refresh?: boolean }) => Promise<Record<string, string>>;
+    getUsername: () => Promise<{
+        username: string | null;
+        state: string | null;
+        pin: string | null;
+    }>;
+    removeUsername: () => Promise<boolean>;
+    removeUsernamePin: () => Promise<boolean>;
+    checkUsernameAvailability: (username: string, options?: {
+        sessionId?: string;
+        source?: string;
+    }) => Promise<{
+        available: boolean;
+        suggestions: string[];
+        response: any;
+    }>;
+    fetchTextStatus: (jids: string[] | string) => Promise<any>;
+    fetchAbout: (jid: string) => Promise<{
+        jid: string;
+        status: string | null;
+        response: any;
+    }>;
+    fetchServerLinkPreview: (url: string) => Promise<any>;
+    fetchUserNotices: (since?: number) => Promise<{
+        id?: string;
+        stage?: string;
+        t?: string;
+        version?: string;
+        type?: string;
+    }[]>;
+    updateUserNoticeStage: (noticeId: string | number, stage: string | number) => Promise<void>;
+    fetchOptOutList: (options?: {
+        category?: string;
+        dhash?: string;
+    }) => Promise<any[]>;
+    updateOptOut: (input: {
+        jid: string;
+        category: string;
+        action: string;
+        dhash?: string;
+        reason?: string;
+        entryPoint?: string;
+        signupId?: string;
+        duration?: number;
+    }) => Promise<void>;
+    fetchPushSettings: () => Promise<any>;
+
     getBusinessProfile: (jid: any) => Promise<{
         wid: any;
         address: any;
@@ -952,6 +1152,8 @@ declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig)
         rejectionReasons?: string[];
         suggestionsEligible?: boolean;
     }>;
+    getUsernames: (...jids: any[]) => Promise<{ jid: any; username: string }[]>;
+    cancelPairingCode: () => boolean;
     setUsername: (username: string, options?: {
         source?: string;
         sessionId?: string;

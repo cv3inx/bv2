@@ -10,4 +10,5 @@ export function useMultiFileAuthState(folder: any, logger?: any): Promise<{
     _flushCreds: () => Promise<void>;
     _destroy: () => void;
 }>;
+export function countAuthFileLocks(): number;
 //# sourceMappingURL=use-multi-file-auth-state.d.ts.map
