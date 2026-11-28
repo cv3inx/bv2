@@ -1,135 +1,137 @@
 {
-   "name": "@violetix/baileys",
-   "version": "0.5.1",
-   "description": "Enhanced Baileys v7 with fixes for newsletter media uploads, plus support for interactive messages, albums, and additional message types.",
-   "main": "lib/index.js",
-   "types": "lib/index.d.ts",
-   "type": "module",
-   "scripts": {
-      "preinstall": "node ./engine-requirements.js",
-      "test": "node --experimental-vm-modules --test",
-      "test:types": "tsc -p tests/types/tsconfig.json",
-      "check": "node scripts/check.mjs && npm run test:types && npm test",
-      "prepublishOnly": "npm run check"
-   },
-   "engines": {
-      "node": ">=20.0.0"
-   },
-   "repository": {
-      "type": "git",
-      "url": "git+https://github.com/cv3inx/bv2.git"
-   },
-   "files": [
-      "lib/**/*",
-      "WAProto/**/*",
-      "engine-requirements.js"
-   ],
-   "keywords": [
-      "automation",
-      "baileys",
-      "bot",
-      "interactive-messages",
-      "js-whatsapp",
-      "multi-device",
-      "whatsapp",
-      "whatsapp-api",
-      "whatsapp-bot",
-      "whatsapp-web"
-   ],
-   "homepage": "https://github.com/cv3inx/bv2#readme",
-   "author": "Violetics",
-   "contributors": [
-      "Lia Wynn",
-      "Rajeh Taher / WhiskeySockets"
-   ],
-   "license": "MIT",
-   "publishConfig": {
-      "access": "public"
-   },
-   "dependencies": {
-      "@adiwajshing/keyed-db": "git+https://github.com/cv3inx/keyed-db.git",
-      "@cacheable/node-cache": "^1.4.0",
-      "@hapi/boom": "^9.1.3",
-      "async-mutex": "^0.5.0",
-      "fflate": "^0.8.2",
-      "libsignal": "^6.0.0",
-      "lru-cache": "^11.2.6",
-      "music-metadata": "^11.12.3",
-      "p-queue": "^9.1.0",
-      "pino": "^9.6.0",
-      "protobufjs": "^7.5.6",
-      "whatsapp-rust-bridge": "0.5.5",
-      "ws": "^8.19.0"
-   },
-   "peerDependencies": {
-      "@napi-rs/image": "~1.12.0",
-      "@nekodb/client": "*",
-      "audio-decode": "^2.2.3",
-      "better-sqlite3": "^11.0.0",
-      "fluent-ffmpeg": "*",
-      "ioredis": "^5.0.0",
-      "jimp": "^1.6.1",
-      "link-preview-js": "^3.0.0",
-      "mongodb": "^6.0.0",
-      "mysql2": "^3.0.0",
-      "pg": "^8.0.0",
-      "sharp": ">=0.33.0"
-   },
-   "peerDependenciesMeta": {
-      "@napi-rs/image": {
-         "optional": true
-      },
-      "@nekodb/client": {
-         "optional": true
-      },
-      "audio-decode": {
-         "optional": true
-      },
-      "better-sqlite3": {
-         "optional": true
-      },
-      "fluent-ffmpeg": {
-         "optional": true
-      },
-      "ioredis": {
-         "optional": true
-      },
-      "jimp": {
-         "optional": true
-      },
-      "link-preview-js": {
-         "optional": true
-      },
-      "mongodb": {
-         "optional": true
-      },
-      "mysql2": {
-         "optional": true
-      },
-      "pg": {
-         "optional": true
-      },
-      "sharp": {
-         "optional": true
-      }
-   },
-   "resolutions": {
-      "ajv": "^6.14.0",
-      "basic-ftp": "^5.2.4",
-      "flatted": "^3.4.2",
-      "glob": "^10.5.0",
-      "handlebars": "^4.7.9",
-      "ip-address": "^10.1.1",
-      "markdown-it": "^14.1.1",
-      "socks": "^2.8.8",
-      "tar": "^7.5.11",
-      "tmp": "^0.2.5",
-      "underscore": "^1.13.8",
-      "yaml": "^2.8.4"
-   },
-   "devDependencies": {
-      "@types/node": "^20.19.43",
-      "protobufjs-cli": "^1.3.3",
-      "typescript": "^7.0.2"
-   }
+  "name": "@violetix/baileys",
+  "version": "0.5.1",
+  "description": "Enhanced Baileys v7 with fixes for newsletter media uploads, plus support for interactive messages, albums, and additional message types.",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "type": "module",
+  "scripts": {
+    "preinstall": "node ./engine-requirements.js",
+    "test": "node --experimental-vm-modules --test",
+    "test:types": "tsc -p tests/types/tsconfig.json",
+    "check": "node scripts/check.mjs && tsc -p tests/types/tsconfig.json && node --experimental-vm-modules --test",
+    "prepublishOnly": "yarn run check",
+    "postinstall": "if [ ! -f node_modules/@adiwajshing/keyed-db/lib/KeyedDB.js ]; then (cd node_modules/@adiwajshing/keyed-db && node -e \"const fs=require(\"fs\");const t=JSON.parse(fs.readFileSync(\"tsconfig.json\",\"utf8\"));t.compilerOptions.rootDir=\"src\";fs.writeFileSync(\"tsconfig.json\",JSON.stringify(t,null,2)+\"\n\")\" && npx tsc); fi"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "packageManager": "yarn@1.22.22",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cv3inx/bv2.git"
+  },
+  "files": [
+    "lib/**/*",
+    "WAProto/**/*",
+    "engine-requirements.js"
+  ],
+  "keywords": [
+    "automation",
+    "baileys",
+    "bot",
+    "interactive-messages",
+    "js-whatsapp",
+    "multi-device",
+    "whatsapp",
+    "whatsapp-api",
+    "whatsapp-bot",
+    "whatsapp-web"
+  ],
+  "homepage": "https://github.com/cv3inx/bv2#readme",
+  "author": "Violetics",
+  "contributors": [
+    "Lia Wynn",
+    "Rajeh Taher / WhiskeySockets"
+  ],
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@adiwajshing/keyed-db": "git+https://github.com/cv3inx/keyed-db.git",
+    "@cacheable/node-cache": "^1.4.0",
+    "@hapi/boom": "^9.1.3",
+    "async-mutex": "^0.5.0",
+    "fflate": "^0.8.2",
+    "libsignal": "^6.0.0",
+    "lru-cache": "^11.2.6",
+    "music-metadata": "^11.12.3",
+    "p-queue": "^9.1.0",
+    "pino": "^9.6.0",
+    "protobufjs": "^7.5.6",
+    "whatsapp-rust-bridge": "0.5.5",
+    "ws": "^8.19.0"
+  },
+  "peerDependencies": {
+    "@napi-rs/image": "~1.12.0",
+    "@nekodb/client": "*",
+    "audio-decode": "^2.2.3",
+    "better-sqlite3": "^11.0.0",
+    "fluent-ffmpeg": "*",
+    "ioredis": "^5.0.0",
+    "jimp": "^1.6.1",
+    "link-preview-js": "^3.0.0",
+    "mongodb": "^6.0.0",
+    "mysql2": "^3.0.0",
+    "pg": "^8.0.0",
+    "sharp": ">=0.33.0"
+  },
+  "peerDependenciesMeta": {
+    "@napi-rs/image": {
+      "optional": true
+    },
+    "@nekodb/client": {
+      "optional": true
+    },
+    "audio-decode": {
+      "optional": true
+    },
+    "better-sqlite3": {
+      "optional": true
+    },
+    "fluent-ffmpeg": {
+      "optional": true
+    },
+    "ioredis": {
+      "optional": true
+    },
+    "jimp": {
+      "optional": true
+    },
+    "link-preview-js": {
+      "optional": true
+    },
+    "mongodb": {
+      "optional": true
+    },
+    "mysql2": {
+      "optional": true
+    },
+    "pg": {
+      "optional": true
+    },
+    "sharp": {
+      "optional": true
+    }
+  },
+  "resolutions": {
+    "ajv": "^6.14.0",
+    "basic-ftp": "^5.2.4",
+    "flatted": "^3.4.2",
+    "glob": "^10.5.0",
+    "handlebars": "^4.7.9",
+    "ip-address": "^10.1.1",
+    "markdown-it": "^14.1.1",
+    "socks": "^2.8.8",
+    "tar": "^7.5.11",
+    "tmp": "^0.2.5",
+    "underscore": "^1.13.8",
+    "yaml": "^2.8.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "protobufjs-cli": "^1.3.3",
+    "typescript": "^7.0.2"
+  }
 }

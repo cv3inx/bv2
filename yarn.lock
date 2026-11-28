@@ -2,10 +2,9 @@
 # yarn lockfile v1
 
 
-"@adiwajshing/keyed-db@^0.2.4":
+"@adiwajshing/keyed-db@git+https://github.com/cv3inx/keyed-db.git":
   version "0.2.4"
-  resolved "https://registry.yarnpkg.com/@adiwajshing/keyed-db/-/keyed-db-0.2.4.tgz#2a09e88fce20b2672deb60a7750c5fe3ab0dfd99"
-  integrity sha512-yprSnAtj80/VKuDqRcFFLDYltoNV8tChNwFfIgcf6PGD4sjzWIBgs08pRuTqGH5mk5wgL6PBRSsMCZqtZwzFEw==
+  resolved "git+https://github.com/cv3inx/keyed-db.git#e6a09536d26794d7314e1dcd6fb75bc2ff6cb725"
 
 "@babel/helper-string-parser@^7.29.15":
   version "7.29.15"

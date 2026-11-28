@@ -7,7 +7,7 @@ name: publish
 
 on:
    # The normal path: tag the commit you want on npm.
-   #   npm version patch && git push --follow-tags
+   #   yarn version --patch && git push --follow-tags
    push:
       tags: ['v*']
    # Manual re-run, for a tag that was already pushed or a release built by hand.
@@ -22,6 +22,7 @@ jobs:
          - uses: actions/setup-node@v4
            with:
               node-version: '20'
+              cache: yarn
               # Writes the .npmrc that NODE_AUTH_TOKEN below is read through. Without this the
               # token is ignored and the publish fails with ENEEDAUTH.
               registry-url: 'https://registry.npmjs.org'
@@ -59,7 +60,7 @@ jobs:
 
          - name: Install locked dependencies for validation
            if: steps.check.outputs.skip == 'false'
-           run: npm ci --ignore-scripts
+           run: yarn install --frozen-lockfile
 
          - name: Publish
            if: steps.check.outputs.skip == 'false'
