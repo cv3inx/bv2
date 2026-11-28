@@ -1178,11 +1178,18 @@ await sock.sendStAudioMessage(jid, {
   audio: "./sound.m4a",
   audioOptions: { mimetype: "audio/m4a" },
 });
+
+// --- pull the audio track straight out of the video
+await sock.sendStAudioMessage(jid, {
+  video: "./clip.mp4",
+  audio: "from-video",
+});
 ```
 
 - `sticker` takes a ready WebP. `image` takes an image or MP4; `video` takes a video. All are converted to WebP (video becomes a 512×512 animated WebP).
 - Image conversion uses `sharp` or `@napi-rs/image`. Video conversion needs the optional `fluent-ffmpeg` peer and an `ffmpeg` binary with `libwebp_anim`.
 - Ogg/Opus and MP4/M4A audio are used as-is; other formats, including MP3, are transcoded to Ogg/Opus through FFmpeg.
+- `audio: "from-video"` pulls the audio track out of the same MP4 you passed as `image`/`video`, transcoded to Ogg/Opus. It needs an MP4 source that actually has an audio track, otherwise FFmpeg fails.
 - Extra media options go in `stickerOptions` and `audioOptions`.
 
 ### 🖼️ HD Image & Video
