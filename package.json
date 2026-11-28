@@ -11,7 +11,7 @@
     "test:types": "tsc -p tests/types/tsconfig.json",
     "check": "node scripts/check.mjs && tsc -p tests/types/tsconfig.json && node --experimental-vm-modules --test",
     "prepublishOnly": "yarn run check",
-    "postinstall": "if [ ! -f node_modules/@adiwajshing/keyed-db/lib/KeyedDB.js ]; then (cd node_modules/@adiwajshing/keyed-db && node -e \"const fs=require(\"fs\");const t=JSON.parse(fs.readFileSync(\"tsconfig.json\",\"utf8\"));t.compilerOptions.rootDir=\"src\";fs.writeFileSync(\"tsconfig.json\",JSON.stringify(t,null,2)+\"\n\")\" && npx tsc); fi"
+    "postinstall": "node scripts/build-keyed-db.mjs"
   },
   "engines": {
     "node": ">=20.0.0"
