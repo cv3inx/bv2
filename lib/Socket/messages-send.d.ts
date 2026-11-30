@@ -1,4 +1,4 @@
-export function buildMemberLabelMessage(jid: string, memberLabel?: string | null): {
+export function buildMemberLabelMessage(jid: string, memberLabel: string): {
     label: string;
     content: any;
     node: {
@@ -55,7 +55,7 @@ export function makeMessagesSocket(config: any): {
     }>;
     getUSyncDevices: (jids: any, useCache: any, ignoreZeroDevices: any) => Promise<any[]>;
     messageRetryManager: MessageRetryManager | null;
-    updateMemberLabel: (jid: string, memberLabel?: string | null, options?: {
+    updateMemberLabel: (jid: string, memberLabel: string, options?: {
         additionalNodes?: any[];
     }) => Promise<{
         jid: string;
@@ -69,7 +69,7 @@ export function makeMessagesSocket(config: any): {
         label: string;
         messageId: string;
     }>;
-    label: (jid: string, memberLabel?: string | null, options?: {
+    label: (jid: string, memberLabel: string, options?: {
         additionalNodes?: any[];
     }) => Promise<{
         jid: string;

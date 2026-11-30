@@ -473,8 +473,9 @@ test('building image poll content by hand without hashes is refused', async () =
 
 test('outbound resend cache keeps the last payload for a retryable nack', async () => {
     const { socket } = makeSendHarness();
-    await socket.relayMessage('123@g.us', { conversation: 'cached' }, { messageId: 'abc' });
+    await socket.relayMessage('123@g.us', { conversation: 'cached' }, { messageId: 'abc', statusJidList: ['1@s.whatsapp.net'] });
     const remembered = socket.outboundResendCache.get('abc');
+    assert.deepEqual(remembered.options.statusJidList, ['1@s.whatsapp.net']);
     assert.equal(remembered.jid, '123@g.us');
     assert.deepEqual(remembered.message, { conversation: 'cached' });
 });

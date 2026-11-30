@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { proto } from '../WAProto/index.js';
 import { buildSpamListNode, readSpamReportResult } from '../lib/Socket/chats.js';
@@ -6,6 +7,7 @@ import { buildMemberLabelMessage } from '../lib/Socket/messages-send.js';
 import { toNewsletterServerIds, toNewsletterUserSettingInput } from '../lib/Socket/newsletter.js';
 import { extractNewsletterMessageMeta, getDecryptionRetryReason } from '../lib/Utils/decode-wa-message.js';
 import { RetryReason } from '../lib/Utils/message-retry-manager.js';
+import { QueryIds, XWAPaths } from '../lib/Types/Mex.js';
 
 const group = '120363000000000000@g.us';
 
@@ -38,6 +40,8 @@ test('member labels are group only, truncated, and empty means delete', () => {
     assert.equal(label.node.attrs.tag_reason, 'user_update');
     assert.equal(buildMemberLabelMessage(group, '').node.attrs.tag_reason, 'user_delete');
     assert.throws(() => buildMemberLabelMessage('123@s.whatsapp.net', 'x'), /must be a group jid/);
+    assert.throws(() => buildMemberLabelMessage(group), /use removeMemberLabel/);
+    assert.equal(buildMemberLabelMessage(group, '😀'.repeat(40)).label, '😀'.repeat(30));
 });
 
 test('newsletter meta is read from the stanza child', () => {
@@ -76,4 +80,14 @@ test('newsletter helper inputs are validated', () => {
         input: { newsletter_id: group.replace('@g.us', '@newsletter'), type: 'MUTE_FOLLOWER_ACTIVITY', value: 'ON' }
     });
     assert.throws(() => toNewsletterUserSettingInput('123@s.whatsapp.net', 'ADMIN_NOTIFICATIONS', false), /is not a newsletter jid/);
+});
+
+test('every QueryIds/XWAPaths key used by a socket is defined', () => {
+    const mex = { QueryIds, XWAPaths };
+    const dir = new URL('../lib/Socket/', import.meta.url);
+    const missing = readdirSync(dir).filter(f => f.endsWith('.js')).flatMap(f =>
+        [...readFileSync(new URL(f, dir), 'utf8').matchAll(/\b(QueryIds|XWAPaths)\.(\w+)/g)]
+            .filter(([, obj, key]) => mex[obj][key] === undefined)
+            .map(([ref]) => `${f}: ${ref}`));
+    assert.deepEqual(missing, []);
 });
