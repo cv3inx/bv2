@@ -11,6 +11,8 @@ export type SocketConfig = Omit<Partial<typeof DEFAULT_CONNECTION_CONFIG>,
     auth: AuthenticationState;
     /** override platform config */
     platform?: keyof typeof proto.ClientPayload.UserAgent.Platform;
+    /** options for the VoIP client behind sock.callUser/callGroup/joinGroupCall (wasmPath, wasmBinary, ...) */
+    voip?: Omit<import('../Voip/index.js').VoipClientOptions, 'socket'>;
     version?: WAVersion | (() => Awaitable<WAVersion>);
     getMessage?: (key: WAMessageKey) => Promise<WAMessageContent | undefined>;
     cachedGroupMetadata?: (jid: string) => Promise<GroupMetadata | undefined>;

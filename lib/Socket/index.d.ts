@@ -1,6 +1,32 @@
 import type { NewsletterAddOnGroup, NewsletterEnforcement } from './newsletter.js';
 export default makeWASocket;
 declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig): {
+    /** from ./voip.js — the WASM engine loads on the first call */
+    getVoipClient: () => Promise<import('../Voip/index.js').VoipClient>;
+    getActiveCall: () => import('../Voip/index.js').ActiveCall | null;
+    callUser: (jid: string, options?: import('../Voip/index.js').VoipCallOptions) => Promise<import('../Voip/index.js').ActiveCall>;
+    callGroup: (groupJid: string, options?: import('../Voip/index.js').VoipGroupCallOptions) => Promise<import('../Voip/index.js').ActiveCall>;
+    joinGroupCall: (invite: import('../Voip/index.js').VoipCallInvite | { id: string; from: string; groupJid?: string }, options?: import('../Voip/index.js').VoipCallOptions) => Promise<import('../Voip/index.js').ActiveCall>;
+    acceptCall: (isMicEnabled?: boolean) => Promise<void>;
+    endCall: () => void;
+    resetCallState: () => void;
+    /** controls for the active call; each throws a 404 Boom when no call is active */
+    callMute: (muted: boolean) => void;
+    callWaitForEnd: () => Promise<string>;
+    callPlay: (source: string) => boolean;
+    callEnqueue: (source: string | string[]) => number;
+    callSkip: () => boolean;
+    callQueued: () => number;
+    callNowPlaying: () => string | null;
+    callPlayVideo: (source: string) => boolean;
+    callEnqueueVideo: (source: string | string[]) => number;
+    callSkipVideo: () => boolean;
+    callQueuedVideo: () => number;
+    callNowPlayingVideo: () => string | null;
+    callIsVideo: () => boolean;
+    callStartScreenShare: () => unknown;
+    callStopScreenShare: () => unknown;
+    callIsScreenShare: () => boolean;
     /** from ./interop.js */
     fetchIntegrators: (...args: any[]) => any;
     acceptInteropTOS: (...args: any[]) => any;

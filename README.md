@@ -395,7 +395,7 @@ and the sections after it.
 ## 🛠️ Upstream Fixes & Improvements
 
 - 🧱 Bundled [MessageBuilder v4.7](#-messagebuilder): `Button`, `ButtonV2`, `Carousel`, `AIRich`, `Toolkit`, all section/item factories, native-flow checks, and `MB` as one import.
-- 📞 Added a [VoIP client](#-voice--video-calls-voip): `makeVoipClient()` places voice, video, screen-share, and group calls over the socket you are already logged in with.
+- 📞 Added a [VoIP client](#-voice--video-calls-voip): `sock.callUser()`, `sock.callGroup()` and `sock.joinGroupCall()` place or join voice, video, screen-share, and group calls over the socket you are already logged in with.
 - 🎵 Added [audio stickers](#-audio-sticker): `sendStAudioMessage()` converts image/video to WebP and pairs it with Ogg/Opus audio in one call.
 - 🖼️ Added [HD media](#%EF%B8%8F-hd-image--video) (`hd: true`), [paired image + video](#%EF%B8%8F-image--video), and [group chat themes](#-group-chat-theme) (`setThemeGroup`).
 - 🏷️ Added member labels (`updateMemberLabel`, `removeMemberLabel`, `label`, `resetGroupSenderKey`), spam reporting (`reportSpam` + `SPAM_FLOWS`), and account helpers (`checkAccountHealth`, `fetchAbout`, `getServerProps`, `fetchPushSettings`).
@@ -2260,30 +2260,60 @@ sock.ev.on("voice.command", ({ commandText, senderJid, chatJid }) => {
 Pure helpers are exported for custom pipelines: `normalizeVoiceText`, `matchVoiceWakePhrase`, `removeVoiceWakePhrase`.
 
 ## 📞 Voice & Video Calls (VoIP)
-`makeVoipClient` reuses the socket you are already logged in with. It never opens a second session or QR.
+Calls reuse the socket you are already logged in with. They never open a second session or QR.
 
 ```javascript
-import { makeVoipClient } from "@violetix/baileys";
-
-const voip = await makeVoipClient(sock, {
-  wasmPath: "./assets/wasm/whatsapp.wasm", // --- required unless wasmBinary is supplied
-});
-
-const call = await voip.call("628123456789", {
+// the WASM engine loads on the first call, nothing to import
+const call = await sock.callUser("628123456789@s.whatsapp.net", {
   audioSource: "./voice.opus", // --- or "silence"
 });
-
 call.on("ended", reason => console.log("call ended:", reason));
 await call.end();
 
 // group call
-const groupCall = await voip.callGroup(groupJid);
+const groupCall = await sock.callGroup(groupJid);
+
+// join a group call you are being rung for
+sock.ev.on("call", async ([offer]) => {
+  if (offer.status === "offer" && offer.isGroup) {
+    await sock.joinGroupCall(offer, { audioSource: "silence", video: offer.isVideo });
+  }
+});
 ```
 
-`call()` returns an `ActiveCall` with `play()`, `playVideo()`, `mute()`, `startScreenShare()`, `stopScreenShare()`, and `end()`. Group calls also support `joinGroupCall(invite)`. `VoipClient`, `ActiveCall`, `CallState`, `AudioFeeder`, `VideoFeeder`, and `VIDEO_FORMAT_I420` are exported.
+`callUser`, `callGroup`, and `joinGroupCall` return an `ActiveCall`. The engine holds one call at a time, and the socket exposes its controls directly:
+
+```javascript
+// radio: keep the call open while the queue refills
+await sock.callGroup(groupJid, { audioSource: "./intro.mp3", endWhenQueueEmpty: false });
+sock.callEnqueue(["./song1.mp3", "https://stream.example.com/live.mp3"]);
+sock.callSkip();
+sock.callNowPlaying(); // --- current source, or null
+sock.callQueued();     // --- tracks left
+
+sock.callPlayVideo("./clip.mp4");   // --- video calls (video: true)
+sock.callEnqueueVideo(["./a.mp4", "./b.mp4"]);
+sock.callStartScreenShare();
+sock.callMute(true);
+sock.endCall();
+```
+
+| Method | Does |
+| --- | --- |
+| `getActiveCall()` | The current `ActiveCall`, or `null` |
+| `acceptCall(mic?)` | Answer the ringing 1:1 call |
+| `endCall()` / `resetCallState()` | Hang up / clear a stuck engine state |
+| `callPlay`, `callEnqueue`, `callSkip`, `callQueued`, `callNowPlaying` | Audio playback and queue |
+| `callPlayVideo`, `callEnqueueVideo`, `callSkipVideo`, `callQueuedVideo`, `callNowPlayingVideo`, `callIsVideo` | Video playback and queue |
+| `callStartScreenShare`, `callStopScreenShare`, `callIsScreenShare` | Screen share |
+| `callMute`, `callWaitForEnd` | Mute the outgoing track / wait for the end reason |
+
+The `call*` controls throw a 404 `Boom` when no call is active. Sources go straight to `ffmpeg -i`, so files, `http(s)` streams, and `lavfi:` filters all work. Allow only `http(s)` URLs when a source comes from chat input: `ffmpeg` also reads local paths. To answer or join calls, start the engine once the connection opens (`await sock.getVoipClient()`), because offers that arrive before it loads are not seen. `sock.getVoipClient()` returns the underlying `VoipClient`. Pass engine options through `makeWASocket({ voip: { wasmPath, ... } })`. The engine is dropped when the connection closes, and the next socket starts a fresh one.
+
+For a client outside the socket, `makeVoipClient(sock, options)` still works. `VoipClient`, `ActiveCall`, `CallState`, `AudioFeeder`, `VideoFeeder`, and `VIDEO_FORMAT_I420` are exported.
 
 > [!NOTE]
-> VoIP needs the WhatsApp Web WASM engine (`whatsapp.wasm`, `loader.js`, `worker-modules.js`) under `assets/wasm/`, or a `wasmPath`/`wasmBinary`. This is experimental and depends on the WASM build you supply.
+> The WhatsApp Web calling engine (`whatsapp.wasm`, `loader.js`, `worker-modules.js`) ships unmodified in `lib/assets/wasm/`; see its README for checksums. Outgoing audio needs `ffmpeg`. This is experimental.
 
 ## 🧰 Additional Contents
 
