@@ -3,7 +3,7 @@
  * Regenerates WAProto/index.js and WAProto/index.d.ts from wppconnect-team/wa-proto.
  *
  *   node scripts/generate-waproto.mjs            # pinned ref below
- *   WA_PROTO_REF=v2.3000.1055775191 node scripts/generate-waproto.mjs
+ *   WA_PROTO_REF=v2.3000.1056643362 node scripts/generate-waproto.mjs
  *
  * The output is committed (package.json ships WAProto/**), so this runs only when the schema is
  * updated — never during install, test or publish.
@@ -28,7 +28,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const REF = process.env.WA_PROTO_REF || 'v2.3000.1055775191';
+const REF = process.env.WA_PROTO_REF || 'v2.3000.1056643362';
 const SOURCE = `https://raw.githubusercontent.com/wppconnect-team/wa-proto/${REF}/WAProto.proto`;
 
 /**

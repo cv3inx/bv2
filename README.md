@@ -401,6 +401,7 @@ and the sections after it.
 - 🏷️ Added member labels (`updateMemberLabel`, `removeMemberLabel`, `label`, `resetGroupSenderKey`), spam reporting (`reportSpam` + `SPAM_FLOWS`), and account helpers (`checkAccountHealth`, `fetchAbout`, `getServerProps`, `fetchPushSettings`).
 - 📰 Completed the newsletter surface (`newsletterFetchMessageUpdates`, `newsletterPinMessages`, `newsletterUpdateUserSetting`, admin invites, directory lists, insights and more) and newsletter metadata on incoming stanzas (`newsletterMeta`, `newsletter-admin-profile.update`).
 - 🖇️ Added rich link cards (`richLink`), HD link thumbnails, retryable-NACK resends, and group history toggle app-state events.
+- 👁️ Added a [view-once extractor](#%EF%B8%8F-view-once-extractor) (`ExtracViewOnceMessageTYPE`) that recovers media from snapshots, stores, or the quoted payload, and synced WAProto to `v2.3000.1056643362`.
 
 - 🗄️ Added [database auth stores](#-auth-state) for PostgreSQL, MySQL, MongoDB, Redis, and NekoDB; each returns the usual `{ state, saveCreds }`.
 - ⏰ Added [scheduled-message](#-scheduled-messages) builders, [voice recognition](#%EF%B8%8F-voice-recognition), [status stickers](#-status-stickers), and [HTML mini apps](#%EF%B8%8F-html-mini-apps).
@@ -2090,6 +2091,25 @@ await sock.setThemeGroup(groupJid, { reset: true });
 - `dimLevel` is `0`–`1`.
 - Wallpaper/video conversion needs `ffmpeg`; video wallpapers become a static first-frame JPEG.
 - The helper only checks that the JID is a group. Admin/owner rights are still enforced by WhatsApp.
+
+### 👁️ View Once Extractor
+`ExtracViewOnceMessageTYPE` returns the media of a view-once message as a buffer. It checks its own snapshot cache first, then the stores you give it, then the `quotedMessage` of a reply. When a `directPath` is stale it refreshes it through `updateMediaMessage`.
+
+```javascript
+import { ExtracViewOnceMessageTYPE } from "@violetix/baileys";
+
+const rvo = new ExtracViewOnceMessageTYPE({ client: sock, stores: [store] });
+rvo.bind(sock); // snapshots incoming view-once messages from messages.upsert/update
+
+// in a ".rvo" command that replies to the view-once message
+// mediaType is image/video/audio/sticker/document; a "text" result carries `text` instead of `buffer`
+const { mediaType, buffer, mimetype, caption } = await rvo.extract(m);
+await sock.sendMessage(m.chat, { [mediaType]: buffer, mimetype, caption }, { quoted: m });
+```
+
+- A view-once sent from a phone reaches linked devices as `<unavailable type="view_once"/>`, with no content. The extractor cannot recover it from the incoming message. It only works through a reply, because the replying phone puts the media in `quotedMessage`.
+- `extract` throws `View-once payload is unavailable or unsupported` when no source has the content, and `Message is not view-once` for ordinary media.
+- `ttl` (default 1 hour) controls how long snapshots stay cached. Call `rvo.unbind(sock)` on shutdown.
 
 ### 🏷️ Member Labels
 `updateMemberLabel` sets your tag inside one group; `removeMemberLabel` clears it. Both return `{ jid, label, messageId }`.
