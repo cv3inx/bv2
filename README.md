@@ -1213,6 +1213,11 @@ await sock.sendMessage(jid, {
 });
 ```
 
+This matches what official clients send. The parent is a plain message with `pairedMediaType: SD_*_PARENT`. The HD copy follows inside `associatedChildMessage`, and its `messageContextInfo.messageAssociation` (`HD_*_DUAL_UPLOAD`) points at the parent key.
+
+- With one image source, the parent is shrunk to 1280px on the long side (`toSdImage`, needs `sharp` or `jimp`). Without an image library both copies use the same bytes.
+- Videos are not transcoded. Pass a separate `hd` source if you want a real SD/HD pair.
+
 ### 🗂️ Document
 
 ```javascript

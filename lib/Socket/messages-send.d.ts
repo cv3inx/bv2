@@ -1,3 +1,7 @@
+export function buildHdChildMessage(message: any, parentKey: any, isVideo: boolean): {
+    messageContextInfo: any;
+    associatedChildMessage: { message: any };
+};
 export function buildMemberLabelMessage(jid: string, memberLabel: string): {
     label: string;
     content: any;

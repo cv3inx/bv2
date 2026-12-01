@@ -26,6 +26,7 @@ export function getRawMediaUploadData(media: any, mediaType: any, logger: any): 
     fileLength: number;
 }>;
 export function extractVideoThumb(path: any, time: any, size: any): Promise<any>;
+export function toSdImage(buffer: Buffer, maxSide?: number): Promise<Buffer>;
 export function extractImageThumb(bufferOrFilePath: any, width?: number): Promise<{
     buffer: any;
     original: {

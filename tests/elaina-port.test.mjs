@@ -3,7 +3,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { proto } from '../WAProto/index.js';
 import { buildSpamListNode, readSpamReportResult } from '../lib/Socket/chats.js';
-import { buildMemberLabelMessage } from '../lib/Socket/messages-send.js';
+import { buildHdChildMessage, buildMemberLabelMessage } from '../lib/Socket/messages-send.js';
+import { toSdImage } from '../lib/Utils/messages-media.js';
 import { toNewsletterServerIds, toNewsletterUserSettingInput } from '../lib/Socket/newsletter.js';
 import { extractNewsletterMessageMeta, getDecryptionRetryReason } from '../lib/Utils/decode-wa-message.js';
 import { RetryReason } from '../lib/Utils/message-retry-manager.js';
@@ -90,4 +91,24 @@ test('every QueryIds/XWAPaths key used by a socket is defined', () => {
             .filter(([, obj, key]) => mex[obj][key] === undefined)
             .map(([ref]) => `${f}: ${ref}`));
     assert.deepEqual(missing, []);
+});
+
+test('an HD child goes inside associatedChildMessage and points at its SD parent', () => {
+    const parentKey = { remoteJid: group, fromMe: true, id: 'PARENT' };
+    const child = buildHdChildMessage({ messageContextInfo: { messageSecret: 's' }, imageMessage: { caption: 'x' } }, parentKey, false);
+    assert.equal(child.imageMessage, undefined);
+    assert.equal(child.associatedChildMessage.message.imageMessage.contextInfo.pairedMediaType, proto.ContextInfo.PairedMediaType.HD_IMAGE_CHILD);
+    assert.equal(child.messageContextInfo.messageSecret, 's');
+    assert.deepEqual(child.messageContextInfo.messageAssociation, {
+        parentMessageKey: parentKey,
+        associationType: proto.MessageAssociation.AssociationType.HD_IMAGE_DUAL_UPLOAD
+    });
+    const video = buildHdChildMessage({ videoMessage: {} }, parentKey, true);
+    assert.equal(video.associatedChildMessage.message.videoMessage.contextInfo.pairedMediaType, proto.ContextInfo.PairedMediaType.HD_VIDEO_CHILD);
+    assert.equal(video.messageContextInfo.messageAssociation.associationType, proto.MessageAssociation.AssociationType.HD_VIDEO_DUAL_UPLOAD);
+});
+
+test('toSdImage keeps bytes it cannot shrink', async () => {
+    const junk = Buffer.from('not an image');
+    assert.equal(await toSdImage(junk), junk);
 });
