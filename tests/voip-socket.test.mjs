@@ -20,3 +20,12 @@ test('call controls need an active call', () => {
         assert.equal(typeof sock[name], 'function', name);
     }
 });
+
+test('the VoIP layer keeps the socket object and its getters', () => {
+    let me;
+    const base = { ev: new EventEmitter(), get user() { return me; } };
+    const sock = makeVoipSocket(base);
+    assert.equal(sock, base);
+    me = { id: '1@s.whatsapp.net' };
+    assert.equal(sock.user, me);
+});
