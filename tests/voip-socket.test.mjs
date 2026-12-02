@@ -21,11 +21,32 @@ test('call controls need an active call', () => {
     }
 });
 
-test('the VoIP layer keeps the socket object and its getters', () => {
-    let me;
-    const base = { ev: new EventEmitter(), get user() { return me; } };
+test('the VoIP layer keeps the socket object and a live user', () => {
+    // lower layers spread the socket, so `user` arrives as a frozen value
+    const creds = {};
+    const base = { ev: new EventEmitter(), authState: { creds }, user: undefined };
     const sock = makeVoipSocket(base);
     assert.equal(sock, base);
-    me = { id: '1@s.whatsapp.net' };
-    assert.equal(sock.user, me);
+    creds.me = { id: '1@s.whatsapp.net' };
+    assert.equal(sock.user, creds.me);
+});
+
+test('offer nack 412 re-offers a group call once with fresh metadata', async () => {
+    const { VoipClient } = await import('../lib/Voip/index.js');
+    const client = new VoipClient({ socket: { ev: new EventEmitter() } });
+    const calls = [];
+    const old = Object.assign(new EventEmitter(), { groupJid: '1@g.us', _groupCallOpts: { metadata: { stale: true } } });
+    client._activeCall = old;
+    client.callGroup = async (jid, opts) => {
+        calls.push([jid, opts]);
+        client._activeCall = Object.assign(new EventEmitter(), { groupJid: jid, _groupCallOpts: opts });
+        return client._activeCall;
+    };
+    const replaced = new Promise(resolve => old.once('replaced', resolve));
+    client._handleOfferNack({ code: 412 });
+    assert.equal(await replaced, client._activeCall);
+    client._handleOfferNack({ code: 412 });
+    client._handleOfferNack({ code: 403 });
+    assert.equal(calls.length, 1);
+    assert.deepEqual(calls[0], ['1@g.us', { metadata: { stale: true }, _membershipRetry: true }]);
 });
