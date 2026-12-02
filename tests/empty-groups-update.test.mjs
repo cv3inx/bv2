@@ -13,7 +13,10 @@ async function loadSocket(file, baseFile, baseName, result) {
     const module = new vm.SourceTextModule(await readFile(url, 'utf8'), { identifier: url.href });
     await module.link(async specifier => {
         const exports = specifier === baseFile
-            ? { [baseName]: () => ({ ev, ws: new EventEmitter(), query: async () => result }) }
+            ? { [baseName]: () => ({
+                ev, ws: new EventEmitter(), query: async () => result,
+                signalRepository: { lidMapping: { storeLIDPNMappings: async () => { } } }
+            }) }
             : await import(specifier.startsWith('.') ? new URL(specifier, url) : specifier);
         return new vm.SyntheticModule(Object.keys(exports), function () {
             for (const [name, value] of Object.entries(exports)) this.setExport(name, value);

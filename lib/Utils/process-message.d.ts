@@ -79,7 +79,7 @@ export function decryptMessageEdit({ encPayload, encIv }: {
     editorJid: any;
 }): proto.Message;
 export function cleanMessage(message: any, meId: any, meLid: any): void;
-export function isRealMessage(message: any): boolean;
+export function isRealMessage(message: any, meIds?: (string | undefined)[]): boolean;
 export function shouldIncrementChatUnread(message: any): boolean;
 export function getChatId({ remoteJid, participant, fromMe }: {
     remoteJid: any;
