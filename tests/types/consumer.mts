@@ -1,5 +1,5 @@
 import makeWASocket, {
-    initAuthCreds, useMultiFileAuthState, fetchLatestWaWebVersion,
+    initAuthCreds, useMultiFileAuthState, fetchLatestWaWebVersion, USyncQuery,
     type AuthenticationState, type AuthenticationCreds, type WASocket,
     type WAMessage, type WAMessageKey, type SocketConfig, type Contact,
     type GroupMetadata, type WACallEvent, type SignalRepository,
@@ -20,6 +20,10 @@ const auth: AuthenticationState = {
 };
 const config: SocketConfig = { auth, version: async () => [2, 3000, 1], getMessage: async () => message.message ?? undefined };
 const sock: WASocket = makeWASocket(config);
+const integratorId: number = sock.INTEGRATOR_BIRDYCHAT;
+void integratorId;
+const businessQuery = new USyncQuery().withBusinessProtocol(null);
+void businessQuery;
 makeWASocket({ auth, version: async () => (await fetchLatestWaWebVersion()).version });
 const pairingCode: Promise<string> = sock.requestPairingCode('123456789');
 void pairingCode;

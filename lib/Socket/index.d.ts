@@ -51,8 +51,8 @@ declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig)
     updateInteropPrivacySetting: (...args: any[]) => any;
     updateInteropPrivacySettingWithContactList: (...args: any[]) => any;
     getInteropGroupAddPrivacy: (...args: any[]) => any;
-    INTEGRATOR_BIRDYCHAT: Record<string, any>;
-    INTEGRATOR_HAIKET: Record<string, any>;
+    INTEGRATOR_BIRDYCHAT: number;
+    INTEGRATOR_HAIKET: number;
     INTEROP_MEX_QUERY_IDS: Record<string, any>;
     /** from ./privacy.js */
     getPrivacySettings: (...args: any[]) => any;

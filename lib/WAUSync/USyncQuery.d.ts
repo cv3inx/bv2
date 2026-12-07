@@ -23,7 +23,7 @@ export class USyncQuery {
     withBotProfileProtocol(): this;
     withLIDProtocol(): this;
     withUsernameProtocol(): this;
-    withBusinessProtocol(profileVersion?: string): this;
+    withBusinessProtocol(profileVersion?: string | null): this;
     withPictureProtocol(type?: 'image' | 'preview'): this;
     withTextStatusProtocol(): this;
     withSidelistProtocol(useLidAddressing?: boolean): this;

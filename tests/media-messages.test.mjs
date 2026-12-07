@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createCipheriv, createHash, createHmac, randomBytes } from 'node:crypto';
 import { promises as fs } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { Readable } from 'node:stream';
 import test from 'node:test';
 import { proto } from '../WAProto/index.js';
@@ -77,6 +78,43 @@ test('remote media limits use actual byte count, independent of network chunking
     });
 });
 
+test('failed private and newsletter uploads reject and remove temporary files', async () => {
+    const logger = { debug() {}, info() {}, warn() {}, error() {} };
+    let privatePath;
+    await assert.rejects(
+        prepareWAMessageMedia({ document: Buffer.from('private') }, {
+            logger,
+            upload: async filePath => {
+                privatePath = filePath;
+                return null;
+            }
+        }),
+        /no media URL/
+    );
+    await assert.rejects(fs.stat(privatePath), /ENOENT/);
+    let newsletterPath;
+    await assert.rejects(
+        prepareWAMessageMedia({ document: Buffer.from('newsletter') }, {
+            logger,
+            jid: '123@newsletter',
+            upload: async filePath => {
+                newsletterPath = filePath;
+                return null;
+            }
+        }),
+        /Newsletter media upload failed/
+    );
+    await assert.rejects(fs.stat(newsletterPath), /ENOENT/);
+});
+
+test('waveform processing keeps the original audio even when duration is provided', () => {
+    const source = readFileSync(new URL('../lib/Utils/messages.js', import.meta.url), 'utf8');
+    assert.match(
+        source,
+        /requiresOriginalForSomeProcessing\s*=\s*requiresDurationComputation\s*\|\|\s*requiresThumbnailComputation\s*\|\|\s*requiresWaveformProcessing/
+    );
+});
+
 test('404 and 410 trigger one reupload, while other HTTP errors do not', async t => {
     const mediaKey = randomBytes(32);
     const keys = await getMediaKeys(mediaKey, 'image');
@@ -151,6 +189,22 @@ test('poll aggregation supports V1, V2, V3, V5, V6 and future-proof V4 wrappers'
             { name: 'B', voters: ['123@s.whatsapp.net'] }
         ]);
     }
+});
+
+test('poll aggregation matches image-poll option hashes', () => {
+    const optionHash = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+    const message = {
+        pollCreationMessageV3: {
+            options: [{ optionName: 'A', optionHash }, { optionName: 'B', optionHash: 'ff'.repeat(32) }]
+        }
+    };
+    const pollUpdates = [{
+        pollUpdateMessageKey: { remoteJid: '123@s.whatsapp.net' },
+        vote: { selectedOptions: [Buffer.from(optionHash)] }
+    }];
+    const aggregated = getAggregateVotesInPollMessage({ message, pollUpdates });
+    assert.deepEqual(aggregated[0], { name: 'A', voters: ['123@s.whatsapp.net'] });
+    assert.deepEqual(aggregated[1], { name: 'B', voters: [] });
 });
 
 test('event aggregation reads decoded response enums and preserves legacy string updates', () => {

@@ -1,4 +1,5 @@
 import type { NewChatMessageCapState, ReachoutTimelockState } from '../Types/State.js';
+export function parseOnWhatsAppResults(results: any): { jid: string; exists: boolean }[];
 export function makeSocket(config: any): {
     type: string;
     ws: WebSocketClient;

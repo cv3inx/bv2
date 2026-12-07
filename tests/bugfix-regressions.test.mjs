@@ -97,6 +97,20 @@ test('store keys LID chats consistently and update does not create phantom lists
     assert.equal(store.messages['ghost@s.whatsapp.net'], undefined);
 });
 
+test('store update and delete-all resolve a LID to the stored PN key', async () => {
+    const store = makeInMemoryStore({ logger });
+    const ev = new EventEmitter();
+    store.bind(ev);
+    const key = { id: 'm2', remoteJid: '888@lid', remoteJidAlt: '456@s.whatsapp.net' };
+    ev.emit('messages.upsert', { type: 'append', messages: [{ key, messageTimestamp: 1, message: { conversation: 'x' } }] });
+    // receipts often carry only the LID form of the key
+    ev.emit('messages.update', [{ key: { id: 'm2', remoteJid: '888@lid' }, update: { status: 4 } }]);
+    assert.equal((await store.loadMessage('888@lid', 'm2')).status, 4);
+    assert.equal((await store.loadMessage('456@s.whatsapp.net', 'm2')).status, 4);
+    ev.emit('messages.delete', { jid: '888@lid', all: true });
+    assert.deepEqual(await store.loadMessages('456@s.whatsapp.net', 5), []);
+});
+
 test('stream:error reasons map like zapo-js; unknown is reconnectable, not badSession', async () => {
     const { getErrorCodeFromStreamError } = await import('../lib/Utils/generics.js');
     const se = (attrs, child) => ({ tag: 'stream:error', attrs, content: child ? [child] : [] });

@@ -161,7 +161,7 @@ test('ExtracViewOnceMessageTYPE scans external stores across JID variants', asyn
     const rvo = new ExtracViewOnceMessageTYPE({
         download: downloader([]),
         stores: [{
-            async loadMessage(id, jid) {
+            async loadMessage(jid, id) {
                 searched.push(`${id}:${jid}`);
                 return jid === '123@lid' ? stored : null;
             }

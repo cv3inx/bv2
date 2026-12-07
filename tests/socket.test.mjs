@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
+import { Readable } from 'node:stream';
 import { Boom } from '@hapi/boom';
 import * as binary from '../lib/WABinary/index.js';
 import { makeKeyedMutex, makeMutex } from '../lib/Utils/make-mutex.js';
@@ -23,8 +24,10 @@ function makeSendHarness() {
     const controls = {
         sendError: undefined, failedRecipients: new Set(), missingSessions: false,
         mappings: [], sent: [], queries: [], echoes: [], deviceFetches: 0,
+        uploadOptions: [], generated: [],
         cacheReads: 0, inTransaction: false, issueTokens: false, tokenStartedInside: undefined,
-        hasSenderKey: false, extraDevices: [], uploads: [], reportingToken: false, nextMessageId: 1
+        hasSenderKey: false, extraDevices: [], uploads: [], reportingToken: false, nextMessageId: 1,
+        upsertError: undefined
     };
     const stored = {};
     const deviceCache = new Map();
@@ -90,7 +93,12 @@ function makeSendHarness() {
             controls.sent.push(node);
         },
         messageMutex: makeMutex(),
-        upsertMessage: async message => controls.echoes.push(message)
+        upsertMessage: async message => {
+            controls.echoes.push(message);
+            if (controls.upsertError) {
+                throw controls.upsertError;
+            }
+        }
     };
     class USyncQuery {
         users = [];
@@ -118,26 +126,49 @@ function makeSendHarness() {
         generateParticipantHashV2: () => 'participant-hash',
         // Text sends keep the cheap stub; an image poll goes through the real content builder so
         // the poll proto this fork emits is what the assertions see.
-        generateWAMessage: async (jid, content, options) => ({
-            key: { id: options?.messageId || 'test-message-0', remoteJid: jid, fromMe: true },
-            message: content.imagePoll
+        generateWAMessage: async (jid, content, options) => {
+            controls.generated.push({ jid, content });
+            const message = content.imagePoll
                 ? await generateWAMessageContent(content, { logger, ...options })
-                : { conversation: content.text }
-        }),
+                : { ...content, conversation: content.text };
+            if (content.image && !message.imageMessage) {
+                message.imageMessage = {};
+            }
+            if (content.video && !message.videoMessage) {
+                message.videoMessage = {};
+            }
+            return {
+                key: { id: options?.messageId || 'test-message-0', remoteJid: jid, fromMe: true },
+                message
+            };
+        },
         generateWAMessageFromContent: (jid, message, options) => ({
             key: { id: options?.messageId || 'test-message-0', remoteJid: jid, fromMe: true },
             message
         }),
-        prepareWAMessageMedia: async ({ image }) => {
+        prepareWAMessageMedia: async ({ image }, options) => {
             controls.uploads.push(image.url);
+            controls.uploadOptions.push(options);
             return { imageMessage: { url: image.url, fileSha256: Buffer.from(`sha-${image.url}`) } };
         },
         hashImagePollOption,
+        getStream: async media => ({ stream: media?.stream ?? media }),
+        toBuffer: async stream => {
+            const chunks = [];
+            for await (const chunk of stream) {
+                chunks.push(Buffer.from(chunk));
+            }
+            return Buffer.concat(chunks);
+        },
+        toSdImage: async source => source,
         AssociationType: proto.MessageAssociation.AssociationType,
         // a messageSecret (polls, events) opens the reporting-token path
         shouldIncludeReportingToken: () => controls.reportingToken,
         getMessageReportingToken: async () => ({ tag: 'reporting', attrs: {} }),
         setBotMessageSecret: () => {},
+        prepareChatThemeMessages: async () => [{ conversation: 'theme' }],
+        isChatThemeExample: () => false,
+        getChatThemeExamples: () => ({}),
         shouldIncludeBizBinaryNode: () => false,
         parseAndInjectE2ESessions: async () => {},
         extractDeviceJids: list => list,
@@ -487,4 +518,48 @@ test('resetGroupSenderKey only accepts groups and reports what it cleared', asyn
     const summary = await socket.resetGroupSenderKey('123@g.us');
     assert.deepEqual(summary, { jid: '123@g.us', cleared: 1, devices: ['300:1@lid'] });
     assert.equal(stored['sender-key-memory']['123@g.us'], null);
+});
+
+test('own-message echo upserts never become unhandled rejections', async () => {
+    const { socket, controls } = makeSendHarness();
+    controls.upsertError = new Error('store unavailable');
+    const rejections = [];
+    const onRejection = reason => rejections.push(reason);
+    process.on('unhandledRejection', onRejection);
+    try {
+        await socket.setThemeGroup('123@g.us', {});
+        await nextTurn();
+        await nextTurn();
+    }
+    finally {
+        process.off('unhandledRejection', onRejection);
+    }
+    assert.ok(controls.echoes.length > 0);
+    assert.deepEqual(rejections, []);
+});
+
+test('image poll option uploads use the target newsletter path', async () => {
+    const { socket, controls } = makeSendHarness();
+    await socket.sendMessage('123@newsletter', {
+        imagePoll: {
+            name: 'poll',
+            options: [{ name: 'A', image: { url: 'https://example.invalid/a.jpg' } }]
+        }
+    });
+    assert.ok(controls.uploadOptions.length > 0);
+    assert.ok(controls.uploadOptions.every(options => options.jid === '123@newsletter'));
+});
+
+test('HD video consumes a stream once and reuses the buffer for parent and child', async () => {
+    const { socket, controls } = makeSendHarness();
+    const bytes = Buffer.from('video-data');
+    await socket.sendMessage('300@s.whatsapp.net', {
+        video: { stream: Readable.from([bytes]) },
+        hd: true
+    });
+    const sources = controls.generated.map(entry => entry.content?.video).filter(Boolean);
+    assert.equal(sources.length, 2);
+    assert.ok(sources.every(Buffer.isBuffer));
+    assert.deepEqual(sources[0], bytes);
+    assert.equal(sources[0], sources[1]);
 });

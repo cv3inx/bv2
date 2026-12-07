@@ -35,18 +35,25 @@ test('offer nack 412 re-offers a group call once with fresh metadata', async () 
     const { VoipClient } = await import('../lib/Voip/index.js');
     const client = new VoipClient({ socket: { ev: new EventEmitter() } });
     const calls = [];
-    const old = Object.assign(new EventEmitter(), { groupJid: '1@g.us', _groupCallOpts: { metadata: { stale: true } } });
+    const old = Object.assign(new EventEmitter(), { callId: 'A', groupJid: '1@g.us', _groupCallOpts: { metadata: { stale: true } } });
     client._activeCall = old;
     client.callGroup = async (jid, opts) => {
         calls.push([jid, opts]);
-        client._activeCall = Object.assign(new EventEmitter(), { groupJid: jid, _groupCallOpts: opts });
+        client._activeCall = Object.assign(new EventEmitter(), { callId: 'A2', groupJid: jid, _groupCallOpts: opts });
         return client._activeCall;
     };
     const replaced = new Promise(resolve => old.once('replaced', resolve));
-    client._handleOfferNack({ code: 412 });
+    client._handleOfferNack({ code: 412, callId: 'A' });
     assert.equal(await replaced, client._activeCall);
-    client._handleOfferNack({ code: 412 });
-    client._handleOfferNack({ code: 403 });
+    client._handleOfferNack({ code: 412, callId: 'A' });
+    client._handleOfferNack({ code: 403, callId: 'A' });
     assert.equal(calls.length, 1);
     assert.deepEqual(calls[0], ['1@g.us', { metadata: { stale: true }, _membershipRetry: true }]);
+
+    const current = Object.assign(new EventEmitter(), { callId: 'B', groupJid: '2@g.us', _groupCallOpts: {} });
+    client._activeCall = current;
+    calls.length = 0;
+    client._handleOfferNack({ code: 412, callId: 'A' });
+    assert.equal(calls.length, 0, 'a stale nack must not replace the current call');
+    assert.equal(client._activeCall, current);
 });

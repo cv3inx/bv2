@@ -43,9 +43,11 @@ export function makeLibSignalRepository(auth: any, logger: any, pnToLIDFunc: any
     validateSession(jid: any): Promise<{
         exists: boolean;
         reason: string;
+        error?: any;
     } | {
         exists: boolean;
         reason?: undefined;
+        error?: undefined;
     }>;
     deleteSession(jids: any): Promise<any>;
     close(): void;

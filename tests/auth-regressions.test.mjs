@@ -75,7 +75,29 @@ test('awaited key writes are visible to ordinary and transactional reads', async
     await keys.flush();
 });
 
-test('ordinary write errors reject and can be retried without losing data', async () => {
+test('transactional pre-key deletion works without a prior read', async () => {
+    const raw = memoryStore(), keys = wrap(raw);
+    await keys.set({ 'pre-key': { '42': { public: Buffer.from([1]), private: Buffer.from([2]) } } });
+    await keys.transaction(() => keys.set({ 'pre-key': { '42': null } }), 'delete-pre-key');
+    assert.equal(raw.data['pre-key']['42'], null);
+    await keys.flush();
+});
+
+test('session validation surfaces storage failures instead of pretending the session is missing', async () => {
+    const { raw, repo } = signalFixture();
+    const get = raw.get;
+    raw.get = async (type, ids) => {
+        if (type === 'session') {
+            throw new Error('storage unavailable');
+        }
+        return get(type, ids);
+    };
+    const validation = await repo.validateSession('123@s.whatsapp.net');
+    assert.equal(validation.exists, false);
+    assert.equal(validation.reason, 'storage error');
+    assert.match(validation.error.message, /storage unavailable/);
+});
+    test('ordinary write errors reject and can be retried without losing data', async () => {
     const raw = memoryStore(), keys = wrap(raw);
     raw.failNext();
     await assert.rejects(keys.set({ session: { key: 'new' } }), /storage unavailable/);
@@ -104,6 +126,30 @@ test('flush waits for writes already accepted by the wrapper', async () => {
     release.resolve();
     await Promise.all([writing, flushing]);
     assert.equal(raw.data.session.key, 'saved');
+});
+
+test('flush waits for in-flight transaction commits', async () => {
+    const raw = memoryStore();
+    const started = deferred(), release = deferred();
+    const keys = wrap({
+        get: raw.get,
+        async set(data) {
+            started.resolve();
+            await release.promise;
+            await raw.set(data);
+        }
+    });
+    const transaction = keys.transaction(() => keys.set({ session: { key: 'committed' } }), 'jid');
+    await started.promise;
+    let flushed = false;
+    const flushing = keys.flush().then(() => {
+        flushed = true;
+    });
+    await Promise.resolve();
+    assert.equal(flushed, false);
+    release.resolve();
+    await Promise.all([transaction, flushing]);
+    assert.equal(raw.data.session.key, 'committed');
 });
 
 test('failed transactions leave the cached store unchanged; commit retries still work', async () => {
