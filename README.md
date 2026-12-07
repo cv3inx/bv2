@@ -123,6 +123,7 @@ npm i @violetix/baileys
   - [🔍 USync Queries](#-usync-queries)
   - [🤝 Interoperability (BirdyChat & Haiket)](#-interoperability-birdychat--haiket)
   - [🔒 Account Security (Password & Passkey)](#-account-security-password--passkey)
+  - [🛡️ Account Health Signals](#%EF%B8%8F-account-health-signals)
   - [👪 Managed Accounts & Payments](#-managed-accounts--payments)
   - [🌐 HTTPS GraphQL (Meta AI & Imagine)](#-https-graphql-meta-ai--imagine)
   - [📡 Events](#-events)
@@ -399,6 +400,7 @@ and the sections after it.
 - 🎵 Added [audio stickers](#-audio-sticker): `sendStAudioMessage()` converts image/video to WebP and pairs it with Ogg/Opus audio in one call.
 - 🖼️ Added [HD media](#%EF%B8%8F-hd-image--video) (`hd: true`), [paired image + video](#%EF%B8%8F-image--video), and [group chat themes](#-group-chat-theme) (`setThemeGroup`).
 - 🏷️ Added member labels (`updateMemberLabel`, `removeMemberLabel`, `label`, `resetGroupSenderKey`), spam reporting (`reportSpam` + `SPAM_FLOWS`), and account helpers (`checkAccountHealth`, `fetchAbout`, `getServerProps`, `fetchPushSettings`).
+- 🛡️ Added [account health signals](#-account-health-signals): `fetchNewChatMessageCap()` reads WhatsApp's new-chat quota/warning state and `fetchAccountReachoutTimelock()` reads the server-side reachout restriction. Both are also pushed through `message-capping.update` and `connection.update` (`reachoutTimeLock`).
 - 📰 Completed the newsletter surface (`newsletterFetchMessageUpdates`, `newsletterPinMessages`, `newsletterUpdateUserSetting`, admin invites, directory lists, insights and more) and newsletter metadata on incoming stanzas (`newsletterMeta`, `newsletter-admin-profile.update`).
 - 🖇️ Added rich link cards (`richLink`), HD link thumbnails, retryable-NACK resends, and group history toggle app-state events.
 - 👁️ Added a [view-once extractor](#%EF%B8%8F-view-once-extractor) (`ExtracViewOnceMessageTYPE`) that recovers media from snapshots, stores, or the quoted payload, and synced WAProto to `v2.3000.1056643362`.
@@ -417,7 +419,7 @@ and the sections after it.
 - 📥 Drained the whole offline queue on reconnect. Baileys requested a single `offline_batch` of 100 stanzas and never asked for another, so any larger backlog stayed on the server and grew on every reconnect.
 - 📣 Fanned out sends to broadcast lists (`<id>@broadcast`) over a sender key, using the same `statusJidList` option as status posts for the recipient list.
 - 🔑 Surfaced `keyRequired` from `onWhatsAppUsername()` when the server withholds the account until the 4-digit username key is supplied; previously such rows were dropped.
-- 🔔 Emitted `username.update` (a contact set or removed their `@username`), `lid-mapping.update` (a contact's LID rotated; the known phone number is carried over), and `privacy.update` (privacy settings changed on the phone) from server notifications.
+- 🔔 Emitted `username.update` (a contact set or removed their `@username`; also side-subscription hashes and own-account sync), `lid-mapping.update` (a contact's LID rotated; the known phone number is carried over), and `privacy.update` (privacy settings changed on the phone) from server notifications. Own username changes also refresh `creds.update`.
 - 🙈 Skipped placeholder resend requests for `<unavailable/>` messages WhatsApp marks as unrecoverable (`<bot/>`, `hosted="true"`, `type="view_once"`); the previous check compared against attribute values the server never sends.
 - 🪪 Recognised own LID / hosted devices as `fromMe` in status posts and group notifications, and read `remoteJidUsername` from the `username` attribute on 1:1 messages.
 - 📌 Requested `fetch_pinned_messages` on `newsletterMetadata()`, so pinned posts come back with the metadata.
@@ -3171,6 +3173,60 @@ await sock.fetchUserNoticesById(noticeIds);
 sock.REGISTRATION_MEX_IDS;
 ```
 
+### 🛡️ Account Health Signals
+
+WhatsApp tells the client when an account is close to its new-chat limit or is being
+restricted from contacting new people. These two MEX queries read that state directly
+from the server:
+
+```javascript
+// --- New-chat quota
+const cap = await sock.fetchNewChatMessageCap();
+// {
+//   status: 'NONE' | 'FIRST_WARNING' | 'SECOND_WARNING' | 'CAPPED',
+//   capped, warned, unlimited,
+//   totalQuota, usedQuota, remaining, // remaining is null when unlimited
+//   cycleStart, cycleEnd, serverTime, // unix seconds
+//   oteStatus, mvStatus, subscriptionStatus,
+//   response                     // raw MEX response
+// }
+
+if (cap.capped) {
+  // WhatsApp is rejecting new chats until the cycle resets.
+}
+if (cap.warned) {
+  // FIRST_WARNING / SECOND_WARNING: stop before the cap lands.
+}
+
+// --- Reachout restriction (timelock)
+const lock = await sock.fetchAccountReachoutTimelock();
+// {
+//   isActive: boolean,
+//   timeEnforcementEnds: Date | undefined,
+//   enforcementType: 'BIZ_QUALITY' | 'BIZ_COMMERCE_VIOLATION_*' | 'DEFAULT' | ...
+// }
+if (lock.isActive) {
+  console.log('restricted until', lock.timeEnforcementEnds);
+}
+```
+
+Both signals also arrive as pushes. `fetchAccountReachoutTimelock()` emits
+`connection.update` itself, and the server can send either update at any time:
+
+```javascript
+sock.ev.on("connection.update", ({ reachoutTimeLock }) => {
+  if (reachoutTimeLock?.isActive) stopSending();
+});
+sock.ev.on("message-capping.update", (payload) => {
+  // raw new-chat capping payload; call fetchNewChatMessageCap() for the normalised state
+});
+```
+
+For a combined profile/account check, `sock.checkAccountHealth(jid)` returns the
+profile information and, when `jid` is your own account, a `self` summary
+(`capped`, `warned`, `unlimited`, `remaining`). These signals reduce the chance of
+running into automated limits; they do not make unofficial bulk sending safe.
+
 ### 👪 Managed Accounts & Payments
 
 Parental / family account linking, payments passkey, and UPI onboarding.
@@ -3413,7 +3469,7 @@ sock.ev.on("group.join-request", (update) => {});
 sock.ev.on("group.member-tag.update", (update) => {});
 sock.ev.on("blocklist.set", (update) => {});
 sock.ev.on("blocklist.update", (update) => {});
-sock.ev.on("username.update", ({ lid, username, type }) => {}); // type: 'set' | 'delete'
+sock.ev.on("username.update", (update) => {}); // { operation, id, username, displayName, state, pin, context, hash, self, hasInfo }
 sock.ev.on("lid-mapping.update", ({ oldLid, newLid, pn }) => {});
 sock.ev.on("privacy.update", (settings) => {});
 sock.ev.on("call", (update) => {});

@@ -1,4 +1,5 @@
 import type { NewsletterAddOnGroup, NewsletterEnforcement } from './newsletter.js';
+import type { NewChatMessageCapState, ReachoutTimelockState } from '../Types/State.js';
 export default makeWASocket;
 declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig): {
     /** from ./voip.js — the WASM engine loads on the first call */
@@ -1028,12 +1029,7 @@ declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig)
         verifiedName: string | null;
         about: string | null;
         hasProfilePhoto: boolean;
-        self: {
-            capped: boolean;
-            warned: boolean;
-            unlimited: boolean;
-            remaining: number | null;
-        } | null;
+        self: Pick<NewChatMessageCapState, 'capped' | 'warned' | 'unlimited' | 'remaining'> | null;
         notes: string[];
     }>;
     fetchProps: () => Promise<Record<string, string>>;
@@ -1188,11 +1184,7 @@ declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig)
     deleteUsername: () => Promise<any>;
     getMyUsername: () => Promise<any>;
     setUsernamePin: (pin: string | null) => Promise<any>;
-    fetchAccountReachoutTimelock: () => Promise<{
-        isActive: boolean;
-        timeEnforcementEnds: Date | undefined;
-        enforcementType: any;
-    }>;
-    fetchNewChatMessageCap: () => Promise<any>;
+    fetchAccountReachoutTimelock: () => Promise<ReachoutTimelockState>;
+    fetchNewChatMessageCap: () => Promise<NewChatMessageCapState>;
 };
 //# sourceMappingURL=index.d.ts.map

@@ -4,6 +4,7 @@ import type { GroupMetadata, GroupParticipant, ParticipantAction } from './Group
 import type { ConnectionState } from './Socket.js';
 import type { WAMessage, WAMessageKey, WAMessageUpdate, MessageUpsertType } from './Message.js';
 import type { WACallEvent } from './Call.js';
+import type { NewChatMessageCapInfo } from './State.js';
 export interface BaileysEventMap {
     'connection.update': Partial<ConnectionState>;
     'creds.update': Partial<AuthenticationCreds>;
@@ -23,6 +24,7 @@ export interface BaileysEventMap {
     'blocklist.set': { blocklist: string[] };
     'blocklist.update': { blocklist: string[]; type: 'add' | 'remove' };
     call: WACallEvent[];
+    'message-capping.update': NewChatMessageCapInfo;
     /** Protocol extension events retain the existing permissive payload contract. */
     [event: string]: any;
 }

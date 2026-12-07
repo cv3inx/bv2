@@ -80,8 +80,13 @@ function harness() {
     context.make({ logger, shouldIgnoreJid: () => false, getMessage: async () => undefined, maxMsgRetryCount: 1, retryRequestDelayMs: 1 });
     return {
         buffers: () => buffers,
+        on: (event, listener) => ev.on(event, listener),
         emit: async node => {
             ws.emit('CB:status', node);
+            await new Promise(resolve => setImmediate(resolve));
+        },
+        emitNotification: async node => {
+            ws.emit('CB:notification', node);
             await new Promise(resolve => setImmediate(resolve));
         }
     };
@@ -102,4 +107,36 @@ test('other status stanzas stay on the newsletter path', async () => {
     await socket.emit(statusNode('123@s.whatsapp.net', [{ tag: 'enc', attrs: {}, content: Buffer.from('bad') }]));
     await socket.emit(statusNode('newsletter', [{ tag: 'meta', attrs: {}, content: [] }]));
     assert.equal(socket.buffers(), 0);
+});
+
+test('account-sync username notifications update contacts and creds', async () => {
+    const socket = harness();
+    const usernames = [];
+    const contacts = [];
+    const creds = [];
+    socket.on('username.update', update => usernames.push(update));
+    socket.on('contacts.update', update => contacts.push(update));
+    socket.on('creds.update', update => creds.push(update));
+    const payload = {
+        xwa2_notify_wa_user: {
+            lid_jid: '999@lid',
+            username_info: { username: 'elaina', state: 'ACTIVE', pin: '1234' }
+        }
+    };
+    await socket.emitNotification({
+        tag: 'notification',
+        attrs: { from: binary.S_WHATSAPP_NET, id: 'n1', type: 'mex', t: '1' },
+        content: [{
+            tag: 'update',
+            attrs: { op_name: 'AccountSyncUsernameNotification' },
+            content: Buffer.from(JSON.stringify({ data: payload }))
+        }]
+    });
+    assert.equal(usernames.length, 1);
+    assert.equal(usernames[0].id, '999@lid');
+    assert.equal(usernames[0].username, 'elaina');
+    assert.equal(usernames[0].self, true);
+    assert.equal(contacts[0][0].id, '999@lid');
+    assert.equal(contacts[0][0].username, 'elaina');
+    assert.equal(creds[0].me.username, 'elaina');
 });

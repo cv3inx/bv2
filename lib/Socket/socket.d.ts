@@ -1,3 +1,4 @@
+import type { NewChatMessageCapState, ReachoutTimelockState } from '../Types/State.js';
 export function makeSocket(config: any): {
     type: string;
     ws: WebSocketClient;
@@ -92,12 +93,8 @@ export function makeSocket(config: any): {
     deleteUsername: () => Promise<any>;
     getMyUsername: () => Promise<any>;
     setUsernamePin: (pin: string | null) => Promise<any>;
-    fetchAccountReachoutTimelock: () => Promise<{
-        isActive: boolean;
-        timeEnforcementEnds: Date | undefined;
-        enforcementType: any;
-    }>;
-    fetchNewChatMessageCap: () => Promise<any>;
+    fetchAccountReachoutTimelock: () => Promise<ReachoutTimelockState>;
+    fetchNewChatMessageCap: () => Promise<NewChatMessageCapState>;
 };
 import { WebSocketClient } from './Client/index.js';
 import { BinaryInfo } from '../WAM/BinaryInfo.js';

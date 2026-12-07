@@ -28,6 +28,8 @@ export * from "./group-metadata-cache.js";
 export * from "./newsletter-status.js";
 export * from "./voice-recognition.js";
 export * from "./username.js";
+export * from "./username-notification.js";
+export * from "./account-health.js";
 export * from "./scheduled-message.js";
 export * from "./status-stickers.js";
 export * from "./payment-messages.js";

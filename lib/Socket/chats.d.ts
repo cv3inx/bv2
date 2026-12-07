@@ -1,4 +1,5 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
+import type { NewChatMessageCapState, ReachoutTimelockState } from '../Types/State.js';
 export function buildProfilePictureQueryContent(type: any, tcTokenContent: any): {
     tag: string;
     attrs: {
@@ -32,12 +33,7 @@ export function makeChatsSocket(config: any): {
         verifiedName: string | null;
         about: string | null;
         hasProfilePhoto: boolean;
-        self: {
-            capped: boolean;
-            warned: boolean;
-            unlimited: boolean;
-            remaining: number | null;
-        } | null;
+        self: Pick<NewChatMessageCapState, 'capped' | 'warned' | 'unlimited' | 'remaining'> | null;
         notes: string[];
     }>;
     findUserId: (pnLid: any) => Promise<{
@@ -239,10 +235,6 @@ export function makeChatsSocket(config: any): {
     onWhatsApp: (...phoneNumber: any[]) => Promise<any>;
     onWhatsAppUsername: (...usernames: any[]) => Promise<any>;
     getUsernames: (...jids: any[]) => Promise<any>;
-    fetchAccountReachoutTimelock: () => Promise<{
-        isActive: boolean;
-        timeEnforcementEnds: Date | undefined;
-        enforcementType: any;
-    }>;
-    fetchNewChatMessageCap: () => Promise<any>;
+    fetchAccountReachoutTimelock: () => Promise<ReachoutTimelockState>;
+    fetchNewChatMessageCap: () => Promise<NewChatMessageCapState>;
 };

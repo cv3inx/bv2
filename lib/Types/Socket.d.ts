@@ -4,6 +4,7 @@ import type { DEFAULT_CONNECTION_CONFIG } from '../Defaults/index.js';
 import type { AuthenticationState, Awaitable } from './Auth.js';
 import type { GroupMetadata } from './GroupMetadata.js';
 import type { WAMessageContent, WAMessageKey } from './Message.js';
+import type { ReachoutTimelockState } from './State.js';
 export type WAVersion = [number, number, number];
 export type WABrowserDescription = [string, string, string];
 export type SocketConfig = Omit<Partial<typeof DEFAULT_CONNECTION_CONFIG>,
@@ -35,4 +36,6 @@ export interface ConnectionState {
     isOnline?: boolean;
     passkeyRequired?: boolean;
     pairingCodeExpired?: boolean;
+    /** WhatsApp is currently blocking this account from contacting new people. */
+    reachoutTimeLock?: ReachoutTimelockState;
 }
