@@ -1,3 +1,4 @@
+export const version: [number, number, number];
 export const UNAUTHORIZED_CODES: number[];
 export const BIZ_BOT_SUPPORT_PAYLOAD: "{\"version\":1,\"is_ai_message\":true,\"should_upload_client_logs\":false,\"should_show_system_message\":false,\"ticket_id\":\"7004947587700716\",\"citation_items\":[],\"ticket_locale\":\"us\"}";
 export const DEFAULT_ORIGIN: "https://web.whatsapp.com";
@@ -41,7 +42,7 @@ export const MAX_OUTBOUND_RESEND_ENTRIES: 512;
 export const MEMBER_LABEL_MAX_LENGTH: 30;
 export const PAIRING_RESPONSE_GRACE_MS: 30000;
 export namespace DEFAULT_CONNECTION_CONFIG {
-    export { version };
+    let version: [number, number, number];
     export let browser: any[];
     export let waWebSocketUrl: string;
     export let connectTimeoutMs: number;
@@ -143,7 +144,6 @@ export namespace TimeMs {
     let Week: number;
 }
 import { proto } from '../../WAProto/index.js';
-declare const version: number[];
 import { makeLibSignalRepository } from '../Signal/libsignal.js';
 export {};
 //# sourceMappingURL=index.d.ts.map

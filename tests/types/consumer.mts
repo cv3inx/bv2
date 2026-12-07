@@ -4,7 +4,8 @@ import makeWASocket, {
     type WAMessage, type WAMessageKey, type SocketConfig, type Contact,
     type GroupMetadata, type WACallEvent, type SignalRepository,
     type Product, type BusinessProfile, type USyncProtocol, type BinaryNode,
-    type SignalDataSet, type BaileysEventMap, type BaileysEventEmitter
+    type SignalDataSet, type BaileysEventMap, type BaileysEventEmitter,
+    type NewChatMessageCapState, type ReachoutTimelockState
 } from '../../lib/index.js';
 
 const key: WAMessageKey = { remoteJid: '123@lid', id: 'message-id' };
@@ -40,6 +41,14 @@ sock.ev.on('creds.update', update => {
     void registered;
 });
 sock.ev.process(async events => { void events['connection.update']?.connection; });
+const cap: NewChatMessageCapState = await sock.fetchNewChatMessageCap();
+const remaining: number | null = cap.remaining;
+void remaining;
+sock.ev.on('connection.update', ({ reachoutTimeLock }) => {
+    const lock: ReachoutTimelockState | undefined = reachoutTimeLock;
+    void lock;
+});
+sock.ev.on('message-capping.update', update => { void update.capping_status; });
 
 // Core declarations reject invalid consumers rather than merely hiding errors with `any`.
 // @ts-expect-error authentication state must provide keys

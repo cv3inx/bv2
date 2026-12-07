@@ -1,7 +1,7 @@
 # Publish @violetix/baileys to npmjs.
 #
 # There is no build step: lib/ and WAProto/ are compiled output committed to the repo, and
-# package.json's `files` ships exactly those plus engine-requirements.js.
+# package.json's `files` ships those plus the install-time keyed-db build helper.
 # Install the locked dependencies and run the package checks before publishing.
 name: publish
 

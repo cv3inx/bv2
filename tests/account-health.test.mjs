@@ -57,6 +57,7 @@ test('new chat message cap normalises quota strings and cycle timestamps', () =>
         }
     );
     assert.equal(cap.response, response, 'the raw response stays available');
+    assert.equal(cap.total_quota, '100', 'legacy raw fields stay on the result');
 });
 
 test('new chat message cap handles capped, exhausted and unlimited quotas', () => {

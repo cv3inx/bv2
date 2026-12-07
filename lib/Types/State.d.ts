@@ -60,8 +60,8 @@ export type NewChatMessageCapInfo = {
     capping_status?: NewChatMessageCappingStatusType;
     subscription_status?: string;
 };
-/** Normalised result of `sock.fetchNewChatMessageCap()`. */
-export type NewChatMessageCapState = {
+/** Normalised result of `sock.fetchNewChatMessageCap()`. Raw server fields remain on it. */
+export type NewChatMessageCapState = NewChatMessageCapInfo & {
     status: NewChatMessageCappingStatusType;
     capped: boolean;
     warned: boolean;

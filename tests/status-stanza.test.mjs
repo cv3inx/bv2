@@ -140,3 +140,25 @@ test('account-sync username notifications update contacts and creds', async () =
     assert.equal(contacts[0][0].username, 'elaina');
     assert.equal(creds[0].me.username, 'elaina');
 });
+
+test('username set notifications keep the legacy lid/type fields', async () => {
+    const socket = harness();
+    const usernames = [];
+    socket.on('username.update', update => usernames.push(update));
+    await socket.emitNotification({
+        tag: 'notification',
+        attrs: { from: binary.S_WHATSAPP_NET, id: 'n2', type: 'mex', t: '1' },
+        content: [{
+            tag: 'update',
+            attrs: { op_name: 'UsernameSetNotification' },
+            content: Buffer.from(JSON.stringify({
+                data: { xwa2_notify_username_on_change: { username: 'baru', lid: '123456@lid' } }
+            }))
+        }]
+    });
+    assert.equal(usernames.length, 1);
+    assert.equal(usernames[0].operation, 'UsernameSetNotification');
+    assert.equal(usernames[0].id, '123456@lid');
+    assert.equal(usernames[0].lid, '123456@lid');
+    assert.equal(usernames[0].type, 'set');
+});

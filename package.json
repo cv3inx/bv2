@@ -24,7 +24,8 @@
   "files": [
     "lib/**/*",
     "WAProto/**/*",
-    "engine-requirements.js"
+    "engine-requirements.js",
+    "scripts/build-keyed-db.mjs"
   ],
   "keywords": [
     "automation",
