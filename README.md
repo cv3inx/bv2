@@ -406,7 +406,7 @@ and the sections after it.
 - 🔐 Added canonical registration metadata decryption for `pair-success` (`encryption-metadata`), returning the decrypted nonce/FBID/access token when present without failing pairing when it is absent or malformed.
 - 🧬 Added the newer WA Web proto fields additively (group root keys, sharable-event/poll/sticker fields, canonical URL, favicon metadata) while keeping bv2's Android/legacy schema superset. The bundled fallback version is now `[2, 3000, 1058029178]`.
 - 🧰 Ported runtime hardening from elaina: correct `wss:` routing, nameless `creds.update` no longer emits presence, reversed LID/PN pairs are normalized, HD media works inside view-once/ephemeral wrappers, already-closed WebSockets resolve immediately, and store/cache/retry-phone-request growth is bounded.
-- 📰 Completed the newsletter surface (`newsletterFetchMessageUpdates`, `newsletterPinMessages`, `newsletterUpdateUserSetting`, admin invites, directory lists, insights and more) and newsletter metadata on incoming stanzas (`newsletterMeta`, `newsletter-admin-profile.update`).
+- 📰 Completed the newsletter surface (`newsletterFetchMessageUpdates`, `newsletterPinMessages`, `newsletterUpdateUserSetting`, admin invites, directory lists, insights and more) and newsletter metadata on incoming stanzas (`newsletterMeta`, `newsletter-admin-profile.update`). Channel status publishing is exposed as `sendNewsletterStatus()`, `sendNewsletterStatusReaction()`, `revokeNewsletterStatus()`, `getNewsletterStatuses()` and `getNewsletterStatusUpdates()`.
 - 🖇️ Added rich link cards (`richLink`), HD link thumbnails, retryable-NACK resends, and group history toggle app-state events.
 - 👁️ Added a [view-once extractor](#%EF%B8%8F-view-once-extractor) (`ExtracViewOnceMessageTYPE`) that recovers media from snapshots, stores, or the quoted payload, and synced WAProto to `v2.3000.1056643362`.
 
@@ -2512,6 +2512,29 @@ console.dir(messages, { depth: null });
 
 // --- Delete newsletter
 sock.newsletterDelete("1231111111111@newsletter");
+
+// --- Publish a channel status (text, image, video, gif, or audio)
+const status = await sock.sendNewsletterStatus(
+  "1231111111111@newsletter",
+  { text: "📣 New update" },
+);
+
+// --- React to a channel status (omit the reaction to revoke it)
+await sock.sendNewsletterStatusReaction(
+  "1231111111111@newsletter",
+  status.newsletterStatusServerId,
+  "🔥",
+);
+
+// --- Read the channel status feed and its engagement updates
+const statuses = await sock.getNewsletterStatuses("1231111111111@newsletter");
+const updates = await sock.getNewsletterStatusUpdates("1231111111111@newsletter");
+
+// --- Delete a channel status as an admin
+await sock.revokeNewsletterStatus(
+  "1231111111111@newsletter",
+  status.newsletterStatusServerId,
+);
 ```
 
 ### 👥 Group Management

@@ -1,6 +1,7 @@
 import type { NewsletterAddOnGroup, NewsletterEnforcement } from './newsletter.js';
 import type { NewChatMessageCapState, ReachoutTimelockState } from '../Types/State.js';
 import type { MessageSecretStore } from '../Utils/message-secret-store.js';
+import type { NewsletterStatusFetchOptions, NewsletterStatusList, NewsletterStatusSendOptions, NewsletterStatusSendResult, NewsletterStatusStanzaResult, NewsletterStatusUpdatesFetchOptions } from '../Utils/newsletter-status.js';
 export default makeWASocket;
 declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig): {
     /** from ./voip.js — the WASM engine loads on the first call */
@@ -700,6 +701,16 @@ declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig)
     updateMediaMessage: (message: any) => Promise<any>;
     sendMessage: (jid: any, content: any, options?: {}) => Promise<import("../index.js").proto.WebMessageInfo | undefined>;
     groupStatus: (jid: any, content?: any, options?: {}) => Promise<import("../index.js").proto.WebMessageInfo | undefined>;
+    /** Publish text/media/questions to a channel's status feed */
+    sendNewsletterStatus: (jid: string, content: any, options?: NewsletterStatusSendOptions) => Promise<NewsletterStatusSendResult>;
+    /** React to a channel status (or pass no reaction to revoke the reaction) */
+    sendNewsletterStatusReaction: (jid: string, parentServerId: string | number, reaction: string, options?: Pick<NewsletterStatusSendOptions, 'messageId' | 'ackTimeoutMs'>) => Promise<NewsletterStatusStanzaResult>;
+    /** Delete a channel status as an admin */
+    revokeNewsletterStatus: (jid: string, statusId: string, options?: Pick<NewsletterStatusSendOptions, 'ackTimeoutMs'>) => Promise<NewsletterStatusStanzaResult>;
+    /** Read the channel's status feed */
+    getNewsletterStatuses: (jid: string, options?: NewsletterStatusFetchOptions) => Promise<NewsletterStatusList>;
+    /** Read status updates, e.g. reactions and view counters */
+    getNewsletterStatusUpdates: (jid: string, options?: NewsletterStatusUpdatesFetchOptions) => Promise<NewsletterStatusList>;
     executeWMexQuery: (variables: any, queryId: any, dataPath: any) => Promise<any>;
     newsletterCreate: (name: any, description: any) => Promise<{
         id: any;
