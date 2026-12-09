@@ -7647,6 +7647,7 @@ export namespace proto {
             }
         }
                 interface ICall {
+                        reasonForCalling?: (proto.Message.Call.IReasonForCalling|null);
                         callKey?: (Uint8Array|null);
                         conversionSource?: (string|null);
                         conversionData?: (Uint8Array|null);
@@ -7662,6 +7663,7 @@ export namespace proto {
         }
                 class Call implements ICall {
                         constructor(properties?: proto.Message.ICall);
+                        public reasonForCalling?: (proto.Message.Call.IReasonForCalling|null);
                         public callKey?: (Uint8Array|null);
                         public conversionSource?: (string|null);
                         public conversionData?: (Uint8Array|null);
@@ -7681,6 +7683,26 @@ export namespace proto {
                         public static toObject(message: proto.Message.Call, options?: $protobuf.IConversionOptions): { [k: string]: any };
                         public toJSON(): { [k: string]: any };
                         public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+        namespace Call {
+                        interface IReasonForCalling {
+                                callId?: (string|null);
+                                revision?: (number|null);
+                                reason?: (string|null);
+            }
+                        class ReasonForCalling implements IReasonForCalling {
+                                constructor(properties?: proto.Message.Call.IReasonForCalling);
+                                public callId?: (string|null);
+                                public revision?: (number|null);
+                                public reason?: (string|null);
+                                public static create(properties?: proto.Message.Call.IReasonForCalling): proto.Message.Call.ReasonForCalling;
+                                public static encode(message: proto.Message.Call.IReasonForCalling, writer?: $protobuf.Writer): $protobuf.Writer;
+                                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): proto.Message.Call.ReasonForCalling;
+                                public static fromObject(object: { [k: string]: any }): proto.Message.Call.ReasonForCalling;
+                                public static toObject(message: proto.Message.Call.ReasonForCalling, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                                public toJSON(): { [k: string]: any };
+                                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
         }
                 interface ICallLogMessage {
                         isVideo?: (boolean|null);

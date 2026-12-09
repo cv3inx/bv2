@@ -26,6 +26,15 @@ test('newer WA Web proto fields decode without dropping the Android/legacy super
     assert.deepEqual(Array.from(sticker.audio.waveform), [1, 2]);
     assert.equal(proto.StickerAudio.fromObject({ seconds: 3 }).seconds, 3);
 
+    const call = proto.Message.Call.fromObject({
+        callReason: 'scheduled',
+        reasonForCalling: { callId: 'call-1', revision: 2, reason: 'group meeting' }
+    });
+    assert.equal(call.callReason, 'scheduled');
+    assert.equal(call.reasonForCalling.callId, 'call-1');
+    assert.equal(call.reasonForCalling.revision, 2);
+    assert.equal(call.reasonForCalling.reason, 'group meeting');
+
     const root = proto.GroupRootKey.fromObject({ createdTimestampMs: 123, keySource: 1 });
     assert.equal(Number(root.createdTimestampMs), 123);
     assert.equal(root.keySource, 1);

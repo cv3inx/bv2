@@ -20,3 +20,8 @@ export interface WACallEvent {
     state?: string;
     latencyMs?: number;
 }
+export type CallStanzaAck = 'baileys' | 'handled';
+export type CallStanzaDecision = {
+    ack: CallStanzaAck;
+};
+export type CallStanzaHandler = (node: import('../WABinary/index.js').BinaryNode) => CallStanzaDecision | undefined | void | Promise<CallStanzaDecision | undefined | void>;

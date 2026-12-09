@@ -617,7 +617,7 @@ declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig)
     sendMessageAck: (node: any, errorCode: any) => Promise<void>;
     sendRetryRequest: (node: any, forceIncludeKeys?: boolean, statusSessionMode?: 0 | 1 | 2 | 3, statusKind?: 'personal' | 'group' | 'channel') => Promise<void>;
     rejectCall: (callId: any, callFrom: any) => Promise<void>;
-    setCallStanzaHandler: (handler: ((node: any) => any) | undefined) => void;
+    setCallStanzaHandler: (handler: import('../Types/Call.js').CallStanzaHandler | undefined) => void;
     fetchMessageHistory: (count: any, oldestMsgKey: any, oldestMsgTimestamp: any) => Promise<any>;
     importGroupHistoryBundle: (message: import('../Types/Message.js').WAMessage) => Promise<import('../Types/Message.js').WAMessage[]>;
     requestPlaceholderResend: (messageKey: any, msgData: any) => Promise<any>;
@@ -1103,6 +1103,29 @@ declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig)
         subgroupId?: string;
         subGroupJidHint?: string | null;
     }) => Promise<any>;
+    createGroupEmailInvites: (groupId: string, emails: string[] | string) => Promise<any>;
+    fetchGroupEmailInvites: (groupId: string) => Promise<any>;
+    remindGroupEmailInvite: (groupId: string, inviteId: string) => Promise<any>;
+    handleOrgMemberPnLidChange: (notification: {
+        xwa2_notify_org_on_member_pn_lid_change?: {
+            org_id?: string;
+            member_lid?: string;
+            new_member_lid?: string;
+            phash?: string;
+            org_member_updated_ts_usec?: string | number;
+        };
+        org_id?: string;
+        member_lid?: string;
+        new_member_lid?: string;
+        phash?: string;
+        org_member_updated_ts_usec?: string | number;
+    }) => {
+        orgId: string;
+        oldLid: string;
+        newLid: string;
+        phash: string;
+        memberUpdatedTsUsec: string;
+    } | null;
     getSharableEvent: (eventId: string, options?: {
         eventLastUpdatedTsUsec?: number | string;
         invitationLastUpdatedTsUsec?: number | string;
@@ -1267,6 +1290,7 @@ declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig)
     sendRawMessage: (data: any) => Promise<void>;
     sendNode: (frame: any) => Promise<void>;
     sendNodeAndWaitForAck: (frame: any, timeoutMs?: number) => Promise<void>;
+    getStatus: () => 'open' | 'close';
     logout: (msg: any) => Promise<void>;
     end: (error: any) => Promise<void>;
     registerSocketEndHandler: (handler: any) => void;

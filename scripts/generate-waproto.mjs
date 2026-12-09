@@ -78,6 +78,14 @@ const WEB_FIELD_ADDITIONS = {
         'optional FutureProofMessage newsletterAdminProfileMessageV2 = 117;',
         'optional FutureProofMessage audioStickerPackMessage = 142;'
     ],
+    Call: [
+        'optional ReasonForCalling reasonForCalling = 13;',
+        `message ReasonForCalling {
+                optional string callId = 1;
+                optional int32 revision = 2;
+                optional string reason = 3;
+            }`
+    ],
     PollCreationMessage: [
         'optional bool shuffleOptions = 12;'
     ],

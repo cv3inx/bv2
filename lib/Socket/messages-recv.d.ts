@@ -2,7 +2,7 @@ export function makeMessagesRecvSocket(config: any): {
     sendMessageAck: (node: any, errorCode: any) => Promise<void>;
     sendRetryRequest: (node: any, forceIncludeKeys?: boolean, statusSessionMode?: 0 | 1 | 2 | 3, statusKind?: 'personal' | 'group' | 'channel') => Promise<void>;
     rejectCall: (callId: any, callFrom: any) => Promise<void>;
-    setCallStanzaHandler: (handler: ((node: any) => any) | undefined) => void;
+    setCallStanzaHandler: (handler: import('../Types/Call.js').CallStanzaHandler | undefined) => void;
     fetchMessageHistory: (count: any, oldestMsgKey: any, oldestMsgTimestamp: any) => Promise<any>;
     requestPlaceholderResend: (messageKey: any, msgData: any) => Promise<any>;
     messageRetryManager: import("../Utils/message-retry-manager.js").MessageRetryManager | null;

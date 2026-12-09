@@ -79,9 +79,14 @@ function harness() {
         makeMessagesSocket: () => sock
     });
     vm.runInContext(`${source}\nglobalThis.make = makeMessagesRecvSocket;`, context, { filename: 'messages-recv.js' });
-    context.make({ logger, shouldIgnoreJid: () => false, getMessage: async () => undefined, maxMsgRetryCount: 1, retryRequestDelayMs: 1 });
+    const recv = context.make({ logger, shouldIgnoreJid: () => false, getMessage: async () => undefined, maxMsgRetryCount: 1, retryRequestDelayMs: 1 });
     return {
         buffers: () => buffers,
+        setCallStanzaHandler: recv.setCallStanzaHandler,
+        emitCall: async node => {
+            ws.emit('CB:call', node);
+            await new Promise(resolve => setImmediate(resolve));
+        },
         preKeyUploads,
         syncEvents,
         on: (event, listener) => ev.on(event, listener),
@@ -249,4 +254,36 @@ test('status stanzas expose statusKind and require status scope metadata', () =>
     assert.equal(Utils.getStatusSessionScope({
         tag: 'status', attrs: { from: '123@g.us' }, content: []
     }), undefined);
+});
+
+test('call stanza handler runs once and can own the ack', async () => {
+    const socket = harness();
+    let calls = 0;
+    socket.setCallStanzaHandler(async () => {
+        calls++;
+        return { ack: 'handled' };
+    });
+    await socket.emitCall({
+        tag: 'call',
+        attrs: { from: '123@s.whatsapp.net', t: '1' },
+        content: [{ tag: 'offer', attrs: { 'call-id': 'c1', from: '123@s.whatsapp.net', 'call-creator': '123@s.whatsapp.net' } }]
+    });
+    assert.equal(calls, 1);
+    assert.equal(socket.syncEvents.filter(event => event === 'ack').length, 0);
+});
+
+test('call stanza handler defaults to the normal Baileys ack', async () => {
+    const socket = harness();
+    let calls = 0;
+    socket.setCallStanzaHandler(() => {
+        calls++;
+        return undefined;
+    });
+    await socket.emitCall({
+        tag: 'call',
+        attrs: { from: '123@s.whatsapp.net', t: '1' },
+        content: [{ tag: 'offer', attrs: { 'call-id': 'c2', from: '123@s.whatsapp.net', 'call-creator': '123@s.whatsapp.net' } }]
+    });
+    assert.equal(calls, 1);
+    assert.equal(socket.syncEvents.filter(event => event === 'ack').length, 1);
 });

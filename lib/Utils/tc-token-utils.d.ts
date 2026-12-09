@@ -27,4 +27,7 @@ export function storeTcTokensFromIqResult({ result, fallbackJid, keys, getLIDFor
 }): Promise<void>;
 /** Sentinel key under `tctoken` store holding a JSON array of tracked storage JIDs for cross-session pruning. */
 export const TC_TOKEN_INDEX_KEY: "__index";
-//# sourceMappingURL=tc-token-utils.d.ts.map
+//# sourceMappingURL=tc-token-utils.d.ts.mapexport function isRegularUser(jid: any): boolean;
+export function readTcToken(sock: any, jid: string, logger?: any): Promise<Uint8Array | undefined>;
+export function issueTcTokenIfNeeded(sock: any, jid: string, logger?: any): Promise<void>;
+//# sourceMappingURL=tc-token-utils.js.map
