@@ -445,6 +445,12 @@ and the sections after it.
 - 🛡️ Added [`createAnchorGuard()`](#%EF%B8%8F-anchor-guard) / `detectBug()`: flags payloads that force-close WhatsApp clients — invisible and combining character floods, mention bombs, oversized native-flow / list / carousel payloads, broken `buttonParamsJson`, over-deep or circular structures — then deletes them and optionally blocks the sender or kicks on burst. Ported from [`@rexxhayanasi/elaina-anchorguard`](https://www.npmjs.com/package/@rexxhayanasi/elaina-anchorguard) (MIT) via [`@rennzsync/baileys`](https://github.com/RennZSync/baileys).
 - 🗓️ Sent `encEventResponseMessage` and `EVENT_EDIT` secrets as `type=event`. Only `eventMessage` was matched, so event responses went out as `type=text` — a pairing a real client never sends, and the server validates stanza shape.
 - 🧾 Stamped `mediatype=group_history` on `messageHistoryBundle` sends, which previously carried no media type at all.
+- 🗂️ Added group history sharing: `sendGroupHistory(groupJid, receivers, messages, options)` builds the encrypted bundle, reporting tokens and optional `messageHistoryNotice`; `importGroupHistoryBundle(message)` decodes received history into `messaging-history.set`. `autoImportGroupHistory: true` imports addressed bundles automatically, and `groupMemberShareHistoryMode()` / the `groupCreate` option control who may share.
+- 🔑 Added `MessageSecretStore`: `messageSecret` values are kept in the auth key store under `message-secret`, so poll votes, event responses, edits, revokes and app-state deletions can be decrypted without relying only on `getMessage`. `getMessage` remains the first-choice fallback.
+- 🎛️ Added `getInteractiveResponse()` to normalize buttons, lists, template buttons and native-flow replies into one shape (`type`, `id`, `text`, quoted ids).
+- 📶 Ported the v7.2 transport fixes: pre-key refill uses the 812-key WA Web batch on every `PreKeyLow`, `server_sync` is acked before resyncing all collections, direct-chat receipts keep `messageTimestamp` and emit receipt times through `message-receipt.update`, undecodable app-state records are skipped, view-once stanzas carry `<meta view_once="true"/>`, and removed member labels emit `label: ''`.
+- 🧭 Added status-scoped Signal sessions (`supportsStatusSessions`, `statusKind`) and a `callStanzaHandler` hook (`setCallStanzaHandler`) for the call consumer. Pairing QR material also rotates and re-renders on `companion_reg_refresh` / `pair-device-rotate-qr`.
+- 🖼️ Channel/newsletter media now receives its thumbnail, dimensions, duration, waveform and background metadata before the raw file is removed.
 - 🔑 `useMultiFileAuthState(folder, logger)` and `useSingleFileAuthState(file, logger)` accept a logger. Credential write failures were swallowed entirely (the internal logger was hard-wired to `null`), so a full disk or a permission error lost the session and looked like a random logout on the next boot. Corrupt or unreadable key files are reported too, and `_destroy()` releases the process exit hooks a long-lived multi-session host would otherwise leak.
 
 ## 📨 Messages Handling & Compatibility
@@ -2584,6 +2590,31 @@ sock.groupMemberAddMode(jid, "admin_add");
 
 // --- Set all participants can add participants
 sock.groupMemberAddMode(jid, "all_member_add");
+
+// --- Choose who may send message history to new members
+sock.groupMemberShareHistoryMode(jid, "admin_share");
+sock.groupMemberShareHistoryMode(jid, "all_member_share");
+
+// --- Share recent group history with new members
+// `messages` is the app's own history for this group (last 30 days, max 100
+// supported messages are picked). The bundle goes only to `receivers` and
+// your other devices; a MessageHistoryNotice then goes to the group.
+const { bundle, notice, sharedMessageKeys } = await sock.sendGroupHistory(
+  jid,
+  ["628123456789@s.whatsapp.net"],
+  messages,
+  { sendNotice: true },
+);
+
+// --- Receive side: import a MessageHistoryBundle sent by another member
+sock.ev.on("messages.upsert", async ({ messages: incoming }) => {
+  for (const message of incoming) {
+    if (message.message?.messageHistoryBundle && !message.key.fromMe) {
+      const imported = await sock.importGroupHistoryBundle(message);
+      console.log("Imported group history:", imported.length);
+    }
+  }
+});
 
 // --- Enable or disable temporary messages with seconds format
 sock.groupToggleEphemeral(jid, 86400);

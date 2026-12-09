@@ -31,6 +31,7 @@ export interface GroupMetadata {
     isCommunityAnnounce?: boolean;
     joinApprovalMode?: boolean;
     memberAddMode?: boolean;
+    memberShareGroupHistoryMode?: 'admin_share' | 'all_member_share';
     linkedParent?: string;
     ephemeralDuration?: number;
 }

@@ -31,6 +31,8 @@ function harness() {
     ev.buffer = () => { buffers++; };
     ev.flush = () => {};
     const noop = async () => {};
+    const preKeyUploads = [];
+    const syncEvents = [];
     const sock = {
         userDevicesCache: { get: async () => undefined, set: noop, del: noop, flushAll: noop, close: noop },
         devicesMutex: makeMutex(),
@@ -54,13 +56,13 @@ function harness() {
         },
         query: async () => ({ tag: 'iq', attrs: {}, content: [] }),
         upsertMessage: noop,
-        resyncAppState: noop,
+        resyncAppState: async names => { syncEvents.push(`resync:${names.join(',')}`); },
         onUnexpectedError: noop,
         assertSessions: noop,
-        sendNode: noop,
+        sendNode: async node => { if (node.tag === 'ack') syncEvents.push('ack'); },
         relayMessage: noop,
         sendReceipt: noop,
-        uploadPreKeys: noop,
+        uploadPreKeys: async count => { preKeyUploads.push(count); },
         sendPeerDataOperationMessage: noop,
         messageRetryManager: null,
         registerSocketEndHandler: () => {},
@@ -80,6 +82,8 @@ function harness() {
     context.make({ logger, shouldIgnoreJid: () => false, getMessage: async () => undefined, maxMsgRetryCount: 1, retryRequestDelayMs: 1 });
     return {
         buffers: () => buffers,
+        preKeyUploads,
+        syncEvents,
         on: (event, listener) => ev.on(event, listener),
         emit: async node => {
             ws.emit('CB:status', node);
@@ -87,6 +91,10 @@ function harness() {
         },
         emitNotification: async node => {
             ws.emit('CB:notification', node);
+            await new Promise(resolve => setImmediate(resolve));
+        },
+        emitReceipt: async node => {
+            ws.emit('CB:receipt', node);
             await new Promise(resolve => setImmediate(resolve));
         }
     };
@@ -161,4 +169,84 @@ test('username set notifications keep the legacy lid/type fields', async () => {
     assert.equal(usernames[0].id, '123456@lid');
     assert.equal(usernames[0].lid, '123456@lid');
     assert.equal(usernames[0].type, 'set');
+});
+
+test('pre-key count notifications refill to the WA Web batch size', async () => {
+    const socket = harness();
+    await socket.emitNotification({
+        tag: 'notification',
+        attrs: { from: binary.S_WHATSAPP_NET, id: 'pk1', type: 'encrypt' },
+        content: [{ tag: 'count', attrs: { value: '3' } }]
+    });
+    assert.deepEqual(socket.preKeyUploads, [812]);
+});
+
+test('pre-key notifications without a count are ignored safely', async () => {
+    const socket = harness();
+    await socket.emitNotification({
+        tag: 'notification',
+        attrs: { from: binary.S_WHATSAPP_NET, id: 'pk2', type: 'encrypt' },
+        content: []
+    });
+    assert.deepEqual(socket.preKeyUploads, []);
+});
+
+test('direct receipts keep message timestamps and emit receipt timestamps separately', async () => {
+    const socket = harness();
+    const updates = [];
+    const receipts = [];
+    socket.on('messages.update', update => updates.push(...update));
+    socket.on('message-receipt.update', update => receipts.push(...update));
+    await socket.emitReceipt({
+        tag: 'receipt',
+        attrs: { id: 'm1', from: '300@s.whatsapp.net', t: '1700', type: 'read' },
+        content: []
+    });
+    assert.equal(updates.length, 1);
+    assert.equal(updates[0].update.messageTimestamp, undefined);
+    assert.equal(receipts.length, 1);
+    assert.equal(receipts[0].receipt.readTimestamp, 1700);
+    assert.equal(receipts[0].receipt.userJid, '300@s.whatsapp.net');
+});
+
+test('server_sync is acked first and resyncs every listed collection', async () => {
+    const socket = harness();
+    await socket.emitNotification({
+        tag: 'notification',
+        attrs: { from: binary.S_WHATSAPP_NET, id: 'sync1', type: 'server_sync' },
+        content: [
+            { tag: 'collection', attrs: { name: 'regular_high' } },
+            { tag: 'collection', attrs: { name: 'critical_block' } }
+        ]
+    });
+    assert.deepEqual(socket.syncEvents, ['ack', 'resync:regular_high', 'resync:critical_block']);
+});
+
+test('status stanzas expose statusKind and require status scope metadata', () => {
+    const meta = [{ tag: 'meta', attrs: { session_scope: 'status' } }];
+    const personal = Utils.decodeMessageNode(
+        { tag: 'status', attrs: { from: 'status@broadcast', participant: '200:2@lid', id: 's1', t: '1' }, content: meta },
+        '100@s.whatsapp.net',
+        '100@lid'
+    );
+    assert.equal(personal.fullMessage.statusKind, 'personal');
+    assert.equal(Utils.getStatusSessionScope({
+        tag: 'status', attrs: { from: 'status@broadcast' }, content: meta
+    }), 'status');
+    const group = Utils.decodeMessageNode(
+        { tag: 'status', attrs: { from: '123@g.us', participant: '200:2@lid', id: 's2', t: '1' }, content: meta },
+        '100@s.whatsapp.net',
+        '100@lid'
+    );
+    assert.equal(group.fullMessage.statusKind, 'group');
+    assert.equal(group.fullMessage.isGroupStatus, true);
+    const channel = Utils.decodeMessageNode(
+        { tag: 'status', attrs: { from: '123@newsletter', id: 's3', t: '1' }, content: meta },
+        '100@s.whatsapp.net',
+        '100@lid'
+    );
+    assert.equal(channel.fullMessage.statusKind, 'channel');
+    assert.equal(Utils.getStatusSessionScope({
+        tag: 'status', attrs: { from: '123@g.us' }, content: []
+    }), undefined);
 });

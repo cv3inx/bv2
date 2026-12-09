@@ -28,10 +28,11 @@ export function makeGroupsSocket(config: any): {
         isCommunityAnnounce: boolean;
         joinApprovalMode: boolean;
         memberAddMode: boolean;
+        memberShareGroupHistoryMode?: 'admin_share' | 'all_member_share';
         participants: any;
         ephemeralDuration: number | undefined;
     }>;
-    groupCreate: (subject: any, participants: any) => Promise<{
+    groupCreate: (subject: any, participants: any, options?: { memberShareGroupHistoryMode?: 'admin_share' | 'all_member_share' }) => Promise<{
         id: any;
         notify: any;
         addressingMode: any;
@@ -59,6 +60,7 @@ export function makeGroupsSocket(config: any): {
         isCommunityAnnounce: boolean;
         joinApprovalMode: boolean;
         memberAddMode: boolean;
+        memberShareGroupHistoryMode?: 'admin_share' | 'all_member_share';
         participants: any;
         ephemeralDuration: number | undefined;
     }>;
@@ -112,12 +114,14 @@ export function makeGroupsSocket(config: any): {
         isCommunityAnnounce: boolean;
         joinApprovalMode: boolean;
         memberAddMode: boolean;
+        memberShareGroupHistoryMode?: 'admin_share' | 'all_member_share';
         participants: any;
         ephemeralDuration: number | undefined;
     }>;
     groupToggleEphemeral: (jid: any, ephemeralExpiration: any) => Promise<void>;
     groupSettingUpdate: (jid: any, setting: any) => Promise<void>;
     groupMemberAddMode: (jid: any, mode: any) => Promise<void>;
+    groupMemberShareHistoryMode: (jid: any, mode: 'admin_share' | 'all_member_share') => Promise<void>;
     groupJoinApprovalMode: (jid: any, mode: any) => Promise<void>;
     groupFetchAllParticipating: () => Promise<{}>;
     findUserId: (pnLid: any) => Promise<{
@@ -312,6 +316,7 @@ export function extractGroupMetadata(result: any): {
     isCommunityAnnounce: boolean;
     joinApprovalMode: boolean;
     memberAddMode: boolean;
+        memberShareGroupHistoryMode?: 'admin_share' | 'all_member_share';
     participants: any;
     ephemeralDuration: number | undefined;
 };

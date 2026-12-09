@@ -21,12 +21,15 @@ export function decodeMessageNode(stanza: any, meId: any, meLid: any): {
         messageTimestamp: number;
         pushName: any;
         broadcast: any;
+        statusKind?: 'personal' | 'group' | 'channel';
+        isGroupStatus?: boolean;
     };
     author: any;
     sender: any;
 };
 export function getDecryptionJid(sender: any, repository: any): Promise<any>;
-export const NO_MESSAGE_FOUND_ERROR_TEXT: "Message absent from node";
+export const UNSUPPORTED_STATUS_SESSION_ERROR_TEXT = "Signal repository does not support status sessions";
+export function getStatusSessionScope(stanza: any): 'status' | undefined;
 export const MISSING_KEYS_ERROR_TEXT: "Key used already or never filled";
 export const ACCOUNT_RESTRICTED_TEXT: "Your account has been restricted";
 export namespace DECRYPTION_RETRY_CONFIG {
@@ -77,6 +80,8 @@ export function decryptMessageNode(stanza: any, meId: any, meLid: any, repositor
         messageTimestamp: number;
         pushName: any;
         broadcast: any;
+        statusKind?: 'personal' | 'group' | 'channel';
+        isGroupStatus?: boolean;
     };
     category: any;
     author: any;

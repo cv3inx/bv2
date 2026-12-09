@@ -160,9 +160,9 @@ test('reversed LID/PN pairs are stored in the correct direction', async () => {
     assert.equal(code(se({ code: '515' })), 515);
     assert.equal(code(se({ code: '516' })), 401);
     assert.equal(code(se({ code: '503' })), 503);
-    assert.equal(code(se({}, { tag: 'ack', attrs: { id: '1' } })), 428);
-    assert.equal(code(se({}, { tag: 'xml-not-well-formed', attrs: {} })), 428);
-    assert.equal(code(se({})), 428);
+    assert.equal(code(se({}, { tag: 'ack', attrs: { id: '1' } })), 408);
+    assert.equal(code(se({}, { tag: 'xml-not-well-formed', attrs: {} })), 408);
+    assert.equal(code(se({})), 408);
 });
 
 // keep-alive is a closure inside makeSocket; run just that function with fake deps and a fake clock

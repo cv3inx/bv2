@@ -96,6 +96,8 @@ export const MEDIA_PATH_MAP: {
     'md-app-state': string;
     'md-msg-hist': string;
     'biz-cover-photo': string;
+    'chat-wallpaper': string;
+    'group-history': string;
 };
 export const NEWSLETTER_MEDIA_PATH_MAP: {
     image: string;
@@ -130,6 +132,10 @@ export const MEDIA_HKDF_KEY_MAPPING: {
     location: string;
     contact: string;
     'voip-token': string;
+    'group-history': string;
+};
+export const MEDIA_HKDF_INFO_OVERRIDES: {
+    'group-history': string;
 };
 export const MEDIA_KEYS: string[];
 /** 120s timeout for history sync stall detection, same as WA Web's handleChunkProgress / restartPausedTimer (g = 120) */

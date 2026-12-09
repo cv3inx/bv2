@@ -28,6 +28,11 @@ export interface AuthenticationCreds {
     myAppStateKeyId?: string;
     additionalData?: unknown;
 }
+export interface MessageSecretRecord {
+    secret: Uint8Array;
+    timestampS?: number;
+    expiresAtS?: number;
+}
 export interface SignalDataTypeMap {
     'pre-key': KeyPair;
     session: Uint8Array;
@@ -39,6 +44,7 @@ export interface SignalDataTypeMap {
     'lid-mapping': string;
     'device-list': string[];
     tctoken: { token?: Uint8Array; timestamp?: number | string; senderTimestamp?: number };
+    'message-secret': MessageSecretRecord;
 }
 export type SignalDataSet = {
     [T in keyof SignalDataTypeMap]?: Record<string, SignalDataTypeMap[T] | null>;
@@ -47,6 +53,7 @@ export type Awaitable<T> = T | Promise<T>;
 export interface SignalKeyStore {
     get<T extends keyof SignalDataTypeMap>(type: T, ids: string[]): Awaitable<Record<string, SignalDataTypeMap[T] | null | undefined>>;
     set(data: SignalDataSet): Awaitable<void>;
+    listIds?<T extends keyof SignalDataTypeMap>(type: T): AsyncIterable<string>;
     clear?(): Awaitable<void>;
     flush?(): Awaitable<void>;
 }

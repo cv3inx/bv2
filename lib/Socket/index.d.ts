@@ -1,5 +1,6 @@
 import type { NewsletterAddOnGroup, NewsletterEnforcement } from './newsletter.js';
 import type { NewChatMessageCapState, ReachoutTimelockState } from '../Types/State.js';
+import type { MessageSecretStore } from '../Utils/message-secret-store.js';
 export default makeWASocket;
 declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig): {
     /** from ./voip.js — the WASM engine loads on the first call */
@@ -613,9 +614,11 @@ declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig)
     updateCoverPhoto: (photo: any) => Promise<any>;
     removeCoverPhoto: (id: any) => Promise<any>;
     sendMessageAck: (node: any, errorCode: any) => Promise<void>;
-    sendRetryRequest: (node: any, forceIncludeKeys?: boolean) => Promise<void>;
+    sendRetryRequest: (node: any, forceIncludeKeys?: boolean, statusSessionMode?: 0 | 1 | 2 | 3, statusKind?: 'personal' | 'group' | 'channel') => Promise<void>;
     rejectCall: (callId: any, callFrom: any) => Promise<void>;
+    setCallStanzaHandler: (handler: ((node: any) => any) | undefined) => void;
     fetchMessageHistory: (count: any, oldestMsgKey: any, oldestMsgTimestamp: any) => Promise<any>;
+    importGroupHistoryBundle: (message: import('../Types/Message.js').WAMessage) => Promise<import('../Types/Message.js').WAMessage[]>;
     requestPlaceholderResend: (messageKey: any, msgData: any) => Promise<any>;
     messageRetryManager: import("../index.js").MessageRetryManager | null;
     userDevicesCache: any;
@@ -636,8 +639,11 @@ declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig)
         statusPrivacy: any;
         mediaType?: string;
         messageType?: string;
+        groupDirectReceivers?: string[];
+        awaitServerAck?: boolean;
     }) => Promise<any>;
-    sendReceipt: (jid: any, participant: any, messageIds: any, type: any) => Promise<void>;
+    sendGroupHistory: (groupJid: string, receivers: string[], messages: import('../Types/Message.js').WAMessage[], options?: import('../Types/Message.js').SendGroupHistoryOptions) => Promise<import('../Types/Message.js').SendGroupHistoryResult>;
+    sendReceipt: (jid: any, participant: any, messageIds: any, type: any, statusKind?: 'personal' | 'group' | 'channel') => Promise<void>;
     sendReceipts: (keys: any, type: any) => Promise<void>;
     readMessages: (keys: any) => Promise<void>;
     refreshMediaConn: (forceGet?: boolean) => Promise<any>;
@@ -894,7 +900,7 @@ declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig)
         participants: any;
         ephemeralDuration: number | undefined;
     }>;
-    groupCreate: (subject: any, participants: any) => Promise<{
+    groupCreate: (subject: any, participants: any, options?: { memberShareGroupHistoryMode?: 'admin_share' | 'all_member_share' }) => Promise<{
         id: any;
         notify: any;
         addressingMode: any;
@@ -970,6 +976,7 @@ declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig)
     groupToggleEphemeral: (jid: any, ephemeralExpiration: any) => Promise<void>;
     groupSettingUpdate: (jid: any, setting: any) => Promise<void>;
     groupMemberAddMode: (jid: any, mode: any) => Promise<void>;
+    groupMemberShareHistoryMode: (jid: any, mode: 'admin_share' | 'all_member_share') => Promise<void>;
     groupJoinApprovalMode: (jid: any, mode: any) => Promise<void>;
     groupFetchAllParticipating: () => Promise<{}>;
     findUserId: (pnLid: any) => Promise<{
@@ -992,6 +999,7 @@ declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig)
     receiptMutex: {
         mutex(code: any): any;
     };
+    messageSecretStore: MessageSecretStore;
     appStatePatchMutex: {
         mutex(code: any): any;
     };
@@ -1247,6 +1255,7 @@ declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig)
     waitForSocketOpen: () => Promise<void>;
     sendRawMessage: (data: any) => Promise<void>;
     sendNode: (frame: any) => Promise<void>;
+    sendNodeAndWaitForAck: (frame: any, timeoutMs?: number) => Promise<void>;
     logout: (msg: any) => Promise<void>;
     end: (error: any) => Promise<void>;
     registerSocketEndHandler: (handler: any) => void;

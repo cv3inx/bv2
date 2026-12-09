@@ -1,5 +1,6 @@
 /* Elaina Baileys maintained distribution. Upstream notices and license are preserved in LICENSE and NOTICE.md. */
 import type { NewChatMessageCapState, ReachoutTimelockState } from '../Types/State.js';
+import type { MessageSecretStore } from '../Utils/message-secret-store.js';
 export function buildProfilePictureQueryContent(type: any, tcTokenContent: any): {
     tag: string;
     attrs: {
@@ -62,6 +63,7 @@ export function makeChatsSocket(config: any): {
     receiptMutex: {
         mutex(code: any): any;
     };
+    messageSecretStore: MessageSecretStore;
     appStatePatchMutex: {
         mutex(code: any): any;
     };

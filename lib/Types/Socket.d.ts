@@ -19,6 +19,10 @@ export type SocketConfig = Omit<Partial<typeof DEFAULT_CONNECTION_CONFIG>,
     cachedGroupMetadata?: (jid: string) => Promise<GroupMetadata | undefined>;
     shouldIgnoreJid?: (jid: string) => boolean;
     customUploadHosts?: { hostname: string; maxContentLengthBytes?: number }[];
+    /** Retry-receipt cache size and optional TTL (default 256, no TTL). */
+    recentMessageCache?: { maxMessages?: number; ttlMs?: number };
+    /** Automatically import group history bundles addressed to this account (default false). */
+    autoImportGroupHistory?: boolean;
     patchMessageBeforeSending?: (message: WAMessageContent, recipientJids?: string[]) => Awaitable<
         WAMessageContent | { recipientJid: string; message: WAMessageContent }[]
     >;

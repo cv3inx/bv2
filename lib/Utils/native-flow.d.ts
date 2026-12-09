@@ -9,3 +9,18 @@ export declare function checkNativeFlowButtons(buttons: ({ name?: string } | str
     problems: string[]
     unsupported: string[]
 }
+export declare function getInteractiveResponse(message: any): {
+    type: 'buttons' | 'template' | 'list' | 'native_flow';
+    id?: string;
+    text?: string;
+    title?: string;
+    description?: string;
+    name?: string;
+    version?: number;
+    paramsJson?: string;
+    params?: unknown;
+    index?: number;
+    carouselCardIndex?: number;
+    quotedId?: string;
+    quotedParticipant?: string;
+} | undefined;

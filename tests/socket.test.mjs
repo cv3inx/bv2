@@ -3,12 +3,15 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
 import { Readable } from 'node:stream';
+import { randomBytes } from 'node:crypto';
 import { Boom } from '@hapi/boom';
 import * as binary from '../lib/WABinary/index.js';
 import { makeKeyedMutex, makeMutex } from '../lib/Utils/make-mutex.js';
 import { senderKeyResetSummary } from '../lib/Utils/sender-key-memory.js';
 import { TTLCache } from '../lib/Utils/ttl-cache.js';
 import { generateWAMessageContent, hashImagePollOption } from '../lib/Utils/messages.js';
+import { toNumber } from '../lib/Utils/generics.js';
+import { buildGroupHistoryReportingNode, buildPollAddOptionLists, compressGroupHistory, decodeGroupHistory, decompressGroupHistory, encodeGroupHistory, generateGroupHistoryReportingTokens, GROUP_HISTORY_MAX_DOWNLOAD_BYTES, GROUP_HISTORY_MAX_INFLATED_BYTES, GROUP_HISTORY_MAX_RECORDS, GROUP_HISTORY_MIMETYPE, GROUP_HISTORY_TIME_LIMIT_SECONDS, isExpiredDisappearingMessage, selectGroupHistoryMessages, selectOutOfWindowPinnedMessages, toGroupHistoryWebMessageInfo } from '../lib/Utils/group-history.js';
 import { proto } from '../WAProto/index.js';
 
 const logger = Object.fromEntries(['trace', 'debug', 'info', 'warn', 'error'].map(name => [name, () => {}]));
@@ -27,7 +30,7 @@ function makeSendHarness() {
         uploadOptions: [], generated: [],
         cacheReads: 0, inTransaction: false, issueTokens: false, tokenStartedInside: undefined,
         hasSenderKey: false, extraDevices: [], uploads: [], reportingToken: false, nextMessageId: 1,
-        upsertError: undefined
+        upsertError: undefined, encryptedHistory: [], groupHistoryUploads: []
     };
     const stored = {};
     const deviceCache = new Map();
@@ -115,7 +118,22 @@ function makeSendHarness() {
         ...binary, makeMutex, makeKeyedMutex, USyncQuery, USyncUser,
         makeNewsletterSocket: () => sock,
         DEFAULT_CACHE_TTLS: {}, MAX_OUTBOUND_RESEND_ENTRIES: 512, MEMBER_LABEL_MAX_LENGTH: 30, TTLCache, senderKeyResetSummary,
-        getWAUploadToServer: () => {}, bindWaitForEvent: () => {},
+        getWAUploadToServer: () => async (filePath, opts) => {
+            controls.groupHistoryUploads.push({ filePath, opts });
+            return { directPath: '/mms/group-history/bundle' };
+        },
+        encryptedStream: async (plaintext, mediaType) => {
+            controls.encryptedHistory.push({ plaintext, mediaType });
+            return {
+                mediaKey: Buffer.alloc(32, 3),
+                encFilePath: '/tmp/opencode/group-history-test-enc',
+                fileSha256: Buffer.alloc(32, 4),
+                fileEncSha256: Buffer.alloc(32, 5)
+            };
+        },
+        unlink: async () => {},
+        randomBytes,
+        bindWaitForEvent: () => {},
         assertMeId: creds => creds.me.id,
         normalizeMessageContent: message => message,
         encodeNewsletterMessage: () => Buffer.from('newsletter'),
@@ -181,6 +199,21 @@ function makeSendHarness() {
         },
         storeTcTokensFromIqResult: async () => {},
         buildMergedTcTokenIndexWrite: async () => ({}),
+        toNumber,
+        buildGroupHistoryReportingNode,
+        buildPollAddOptionLists,
+        compressGroupHistory,
+        encodeGroupHistory,
+        generateGroupHistoryReportingTokens,
+        GROUP_HISTORY_MAX_DOWNLOAD_BYTES,
+        GROUP_HISTORY_MAX_INFLATED_BYTES,
+        GROUP_HISTORY_MAX_RECORDS,
+        GROUP_HISTORY_MIMETYPE,
+        GROUP_HISTORY_TIME_LIMIT_SECONDS,
+        isExpiredDisappearingMessage,
+        selectGroupHistoryMessages,
+        selectOutOfWindowPinnedMessages,
+        toGroupHistoryWebMessageInfo,
         DEF_MEDIA_HOST: 'example.invalid'
     });
     vm.runInContext(`${sendSource}\nglobalThis.make = makeMessagesSocket;`, context, {
@@ -548,6 +581,39 @@ test('image poll option uploads use the target newsletter path', async () => {
     });
     assert.ok(controls.uploadOptions.length > 0);
     assert.ok(controls.uploadOptions.every(options => options.jid === '123@newsletter'));
+});
+
+test('view-once media stanzas carry the WA Web meta node', async () => {
+    const { socket, controls } = makeSendHarness();
+    await socket.relayMessage('300@s.whatsapp.net', {
+        viewOnceMessage: { message: { imageMessage: {} } }
+    }, {});
+    const meta = controls.sent.at(-1).content.find(node => node.tag === 'meta');
+    assert.equal(meta?.attrs.view_once, 'true');
+});
+
+test('group history is encrypted, uploaded and sent as a pairwise group-direct bundle', async () => {
+    const { socket, controls } = makeSendHarness();
+    const history = [{
+        key: { remoteJid: '123@g.us', fromMe: false, id: 'h1', participant: '400:1@lid' },
+        message: { conversation: 'from history' },
+        messageTimestamp: 100,
+        status: proto.WebMessageInfo.Status.READ
+    }];
+    const result = await socket.sendGroupHistory('123@g.us', ['400:1@lid'], history, { sendNotice: false });
+    assert.equal(result.bundle.key.remoteJid, '123@g.us');
+    assert.deepEqual(Array.from(result.sharedMessageKeys, key => key.id), ['h1']);
+    assert.equal(controls.groupHistoryUploads.length, 1);
+    assert.equal(controls.groupHistoryUploads[0].opts.mediaType, 'group-history');
+    assert.equal(controls.encryptedHistory[0].mediaType, 'group-history');
+    const decoded = decodeGroupHistory(decompressGroupHistory(controls.encryptedHistory[0].plaintext));
+    assert.equal(decoded.messages[0].message.conversation, 'from history');
+    assert.equal(decoded.messages[0].key.id, 'h1');
+    const stanza = controls.sent.at(-1);
+    assert.equal(stanza.attrs.to, '123@g.us');
+    assert.ok(stanza.content.some(node => node.tag === 'participants'));
+    assert.ok(stanza.content.some(node => node.tag === 'enc' && node.attrs.type === 'skmsg' && !node.content));
+    assert.ok(stanza.content.some(node => node.tag === 'reporting'));
 });
 
 test('HD video consumes a stream once and reuses the buffer for parent and child', async () => {

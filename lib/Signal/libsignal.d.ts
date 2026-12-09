@@ -1,4 +1,6 @@
 export function makeLibSignalRepository(auth: any, logger: any, pnToLIDFunc: any): {
+    /** Declare only when scoped decrypt and the full status-session lifecycle are supported. */
+    supportsStatusSessions?: boolean;
     decryptGroupMessage({ group, authorJid, msg }: {
         group: any;
         authorJid: any;
@@ -8,10 +10,11 @@ export function makeLibSignalRepository(auth: any, logger: any, pnToLIDFunc: any
         item: any;
         authorJid: any;
     }): Promise<any>;
-    decryptMessage({ jid, type, ciphertext }: {
+    decryptMessage({ jid, type, ciphertext, sessionScope }: {
         jid: any;
         type: any;
         ciphertext: any;
+        sessionScope?: 'status';
     }): Promise<any>;
     encryptMessage({ jid, data }: {
         jid: any;
@@ -40,7 +43,7 @@ export function makeLibSignalRepository(auth: any, logger: any, pnToLIDFunc: any
     }): Promise<any>;
     jidToSignalProtocolAddress(jid: any): any;
     lidMapping: LIDMappingStore;
-    validateSession(jid: any): Promise<{
+    validateSession(jid: any, sessionScope?: 'status'): Promise<{
         exists: boolean;
         reason: string;
         error?: any;
@@ -49,7 +52,7 @@ export function makeLibSignalRepository(auth: any, logger: any, pnToLIDFunc: any
         reason?: undefined;
         error?: undefined;
     }>;
-    deleteSession(jids: any): Promise<any>;
+    deleteSession(jids: any, sessionScope?: 'default' | 'status'): Promise<any>;
     close(): void;
     migrateSession(fromJid: any, toJid: any): Promise<any>;
 };

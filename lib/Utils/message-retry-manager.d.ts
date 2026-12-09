@@ -1,6 +1,7 @@
 export const RetryReason: any;
+export const DEFAULT_RECENT_MESSAGE_CACHE_SIZE: number;
 export class MessageRetryManager {
-    constructor(logger: any, maxMsgRetryCount: any);
+    constructor(logger: any, maxMsgRetryCount: any, recentMessageCache?: { maxMessages?: number; ttlMs?: number });
     logger: any;
     recentMessagesMap: any;
     messageKeyIndex: Map<any, any>;

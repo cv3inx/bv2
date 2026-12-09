@@ -336,3 +336,80 @@ test('failed session migration can be retried for the same device', async () => 
     assert.ok((await keys.get('session', ['456_1.0']))['456_1.0']);
     repo.close();
 });
+
+test('chat and status ratchets share an identity but use separate session rows', async () => {
+    const receiver = signalFixture();
+    const chatSender = signalFixture();
+    const statusSender = signalFixture();
+    // both senders act as the same account, with independent outgoing ratchets
+    statusSender.repo.close();
+    statusSender.repo = makeLibSignalRepository({ keys: statusSender.keys, creds: chatSender.creds }, logger);
+    const receiverJid = '100000000001:1@lid';
+    const senderJid = '200000000002:2@s.whatsapp.net';
+    const receiverCreds = receiver.creds;
+    const session = {
+        registrationId: receiverCreds.registrationId,
+        identityKey: generateSignalPubKey(receiverCreds.signedIdentityKey.public),
+        signedPreKey: {
+            keyId: receiverCreds.signedPreKey.keyId,
+            publicKey: generateSignalPubKey(receiverCreds.signedPreKey.keyPair.public),
+            signature: receiverCreds.signedPreKey.signature
+        }
+    };
+    await chatSender.repo.injectE2ESession({ jid: receiverJid, session });
+    await statusSender.repo.injectE2ESession({ jid: receiverJid, session });
+    for (let i = 0; i < 4; i++) {
+        const isStatus = i % 2 === 1;
+        const sender = isStatus ? statusSender : chatSender;
+        const plaintext = Buffer.from(`ratchet ${i}`);
+        const encrypted = await sender.repo.encryptMessage({ jid: receiverJid, data: plaintext });
+        const decrypted = await receiver.repo.decryptMessage({
+            jid: senderJid,
+            ...encrypted,
+            ...(isStatus ? { sessionScope: 'status' } : {})
+        });
+        assert.deepEqual(Buffer.from(decrypted), plaintext);
+    }
+    const address = receiver.repo.jidToSignalProtocolAddress(senderJid);
+    assert.ok(receiver.raw.data.session[address]);
+    assert.ok(receiver.raw.data.session[`${address}_status`]);
+    assert.equal((await receiver.repo.validateSession(senderJid)).exists, true);
+    assert.equal((await receiver.repo.validateSession(senderJid, 'status')).exists, true);
+    await receiver.repo.deleteSession([senderJid], 'status');
+    assert.ok(receiver.raw.data.session[address]);
+    assert.equal(receiver.raw.data.session[`${address}_status`], null);
+    await receiver.repo.deleteSession([senderJid]);
+    assert.equal(receiver.raw.data.session[address], null);
+    receiver.repo.close();
+    chatSender.repo.close();
+    statusSender.repo.close();
+});
+
+test('status sessions migrate with the chat ratchet and preserve open destinations', async () => {
+    const { raw, keys, repo } = signalFixture();
+    await keys.set({
+        'device-list': { '123': ['0'] },
+        session: {
+            '123.0': openSession(),
+            '123.0_status': openSession()
+        }
+    });
+    assert.equal((await repo.migrateSession('123@s.whatsapp.net', '456@lid')).migrated, 1);
+    assert.equal(raw.data.session['123.0'], null);
+    assert.equal(raw.data.session['123.0_status'], null);
+    assert.ok(raw.data.session['456_1.0']);
+    assert.ok(raw.data.session['456_1.0_status']);
+
+    // a status ratchet that appears after the chat row already moved is still discovered
+    const statusRow = raw.data.session['456_1.0_status'];
+    await keys.set({ session: { '123.0_status': statusRow, '456_1.0_status': null } });
+    assert.equal((await repo.migrateSession('123@s.whatsapp.net', '456@lid')).migrated, 1);
+    assert.equal(raw.data.session['123.0_status'], null);
+    assert.ok(raw.data.session['456_1.0_status']);
+
+    // an independently established destination status ratchet is never overwritten
+    await keys.set({ session: { '123.0_status': statusRow } });
+    assert.equal((await repo.migrateSession('123@s.whatsapp.net', '456@lid')).migrated, 0);
+    assert.ok(raw.data.session['123.0_status']);
+    repo.close();
+});
