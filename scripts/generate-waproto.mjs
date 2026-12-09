@@ -57,6 +57,57 @@ message Reportable {
 }
 `;
 
+/**
+ * Additive WA Web fields found in the elaina-baileys Web-bundle extraction. The upstream
+ * wa-proto base remains the source of truth for the large Android/legacy superset; these
+ * fields are inserted by message name so a wholesale schema replacement never drops types.
+ */
+const WEB_FIELD_ADDITIONS = {
+    GroupRootKey: [
+        'optional int64 createdTimestampMs = 4;',
+        'optional int32 keySource = 5;'
+    ],
+    MsgOpaqueData: [
+        'optional bool pollShuffleOptions = 70;',
+        'optional int32 openingEncryptionNoticeOrigin = 71;'
+    ],
+    ExtendedTextMessage: [
+        'optional string canonicalUrl = 4;'
+    ],
+    Message: [
+        'optional FutureProofMessage newsletterAdminProfileMessageV2 = 117;',
+        'optional FutureProofMessage audioStickerPackMessage = 142;'
+    ],
+    PollCreationMessage: [
+        'optional bool shuffleOptions = 12;'
+    ],
+    PollOption: [
+        'optional uint32 authoredIndex = 6;'
+    ],
+    StickerMetadata: [
+        'optional StickerAudio audio = 15;'
+    ],
+    StickerAction: [
+        'optional StickerAudio audio = 14;'
+    ]
+};
+
+const WEB_TYPE_ADDITIONS = `
+// ---- newer WA Web types, see scripts/generate-waproto.mjs ----
+message StickerAudio {
+    optional string url = 1;
+    optional string mimetype = 2;
+    optional bytes fileSha256 = 3;
+    optional uint64 fileLength = 4;
+    optional uint32 seconds = 5;
+    optional bytes mediaKey = 7;
+    optional bytes fileEncSha256 = 8;
+    optional string directPath = 9;
+    optional int64 mediaKeyTimestamp = 10;
+    optional bytes waveform = 19;
+}
+`;
+
 /** protobufjs' own long conversion, replaced below with the BigInt helpers. */
 const LONG_TO_OBJECT =
     /options\.longs === String \? \$util\.Long\.prototype\.toString\.call\((message\.[\w]+)\) : options\.longs === Number \? new \$util\.LongBits\(\1\.low >>> 0, \1\.high >>> 0\)\.toNumber\((true|false)?\) : \1/g;
@@ -110,6 +161,17 @@ const fail = message => {
     process.exit(1);
 };
 
+const addMessageFields = (source, messageName, fields) => {
+    const pattern = new RegExp(`^(\\s*)message ${messageName} \\{`, 'm');
+    const match = source.match(pattern);
+    if (!match) {
+        fail(`cannot add Web fields: message ${messageName} is missing from the base proto`);
+    }
+    const indent = `${match[1]}    `;
+    const body = fields.map(field => `${indent}${field}`).join('\n');
+    return source.replace(pattern, `${match[0]}\n${body}`);
+};
+
 const response = await fetch(SOURCE);
 if (!response.ok) {
     fail(`${SOURCE} -> HTTP ${response.status}`);
@@ -122,10 +184,15 @@ if (!upstream.includes('message Message {')) {
     fail('upstream .proto has no `message Message` — wrong file?');
 }
 
-const proto = upstream
+let proto = upstream
     .replace(/^(\s*)required /gm, '$1')
-    .replace(/^package waproto;$/m, 'package proto;')
-    .concat(FORK_LOCAL_MESSAGES);
+    .replace(/^package waproto;$/m, 'package proto;');
+for (const [messageName, fields] of Object.entries(WEB_FIELD_ADDITIONS)) {
+    proto = addMessageFields(proto, messageName, fields);
+}
+// Elaina's Web bundle uses the same field 33 name as bv2's builder. Keep one spelling.
+proto = proto.replace(/faviconMmsMetadata/g, 'faviconMMSMetadata');
+proto = proto.concat(FORK_LOCAL_MESSAGES, WEB_TYPE_ADDITIONS);
 
 const work = mkdtempSync(join(tmpdir(), 'wa-proto-'));
 const protoFile = join(work, 'WAProto.proto');

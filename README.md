@@ -127,6 +127,7 @@ npm i @violetix/baileys
   - [👪 Managed Accounts & Payments](#-managed-accounts--payments)
   - [🌐 HTTPS GraphQL (Meta AI & Imagine)](#-https-graphql-meta-ai--imagine)
   - [📡 Events](#-events)
+  - [🗓️ Sharable Events (MEX)](#%F0%9F%93%85-sharable-events-mex)
 - [Development checks](#development-checks)
 - [📦 Fork Base](#-fork-base)
 - [📣 Credits](#-credits)
@@ -401,6 +402,10 @@ and the sections after it.
 - 🖼️ Added [HD media](#%EF%B8%8F-hd-image--video) (`hd: true`), [paired image + video](#%EF%B8%8F-image--video), and [group chat themes](#-group-chat-theme) (`setThemeGroup`).
 - 🏷️ Added member labels (`updateMemberLabel`, `removeMemberLabel`, `label`, `resetGroupSenderKey`), spam reporting (`reportSpam` + `SPAM_FLOWS`), and account helpers (`checkAccountHealth`, `fetchAbout`, `getServerProps`, `fetchPushSettings`).
 - 🛡️ Added [account health signals](#-account-health-signals): `fetchNewChatMessageCap()` reads WhatsApp's new-chat quota/warning state and `fetchAccountReachoutTimelock()` reads the server-side reachout restriction. Both are also pushed through `message-capping.update` and `connection.update` (`reachoutTimeLock`).
+- 🧾 Added the latest elaina MEX surface: `contactDiscovery()`, `contactsDeltaSync()`, `fetchMembershipApprovalRequests()`, `fetchGroupMembershipFormForJoin()`, and 17 sharable-event methods (`getSharableEvent`, `createSharableEvent`, `updateSharableEventRsvp`, invite links, invitations, place search, and more). `fetchAbout()` now reads the USync status protocol instead of the stale MEX query.
+- 🔐 Added canonical registration metadata decryption for `pair-success` (`encryption-metadata`), returning the decrypted nonce/FBID/access token when present without failing pairing when it is absent or malformed.
+- 🧬 Added the newer WA Web proto fields additively (group root keys, sharable-event/poll/sticker fields, canonical URL, favicon metadata) while keeping bv2's Android/legacy schema superset. The bundled fallback version is now `[2, 3000, 1058029178]`.
+- 🧰 Ported runtime hardening from elaina: correct `wss:` routing, nameless `creds.update` no longer emits presence, reversed LID/PN pairs are normalized, HD media works inside view-once/ephemeral wrappers, already-closed WebSockets resolve immediately, and store/cache/retry-phone-request growth is bounded.
 - 📰 Completed the newsletter surface (`newsletterFetchMessageUpdates`, `newsletterPinMessages`, `newsletterUpdateUserSetting`, admin invites, directory lists, insights and more) and newsletter metadata on incoming stanzas (`newsletterMeta`, `newsletter-admin-profile.update`).
 - 🖇️ Added rich link cards (`richLink`), HD link thumbnails, retryable-NACK resends, and group history toggle app-state events.
 - 👁️ Added a [view-once extractor](#%EF%B8%8F-view-once-extractor) (`ExtracViewOnceMessageTYPE`) that recovers media from snapshots, stores, or the quoted payload, and synced WAProto to `v2.3000.1056643362`.
@@ -3540,6 +3545,32 @@ sock.ev.on("call", ([call]) => {
 | `latencyMs`                 | `status: 'relaylatency'`         | Relay latency                                                |
 
 `status` can also be a specific end-call reason instead of a bare `terminate`: `timeout`, `reject_do_not_disturb`, `mic_permission_denied`, `camera_permission_denied`, `remote_busy`, or `remote_offline`.
+
+### 🗓️ Sharable Events (MEX)
+
+WhatsApp Web's sharable events are available over MEX. The methods return the raw MEX response unless noted otherwise:
+
+```javascript
+// Discover contacts and group membership forms
+const discovered = await sock.contactDiscovery([
+  { phone: "628123456789" },
+  { username: "someusername", pin: "1234" }
+]);
+await sock.contactsDeltaSync({ phoneAdds: ["628123456789"] });
+const requests = await sock.fetchMembershipApprovalRequests(groupJid);
+const form = await sock.fetchGroupMembershipFormForJoin({ type: "inviteCode", inviteCode });
+
+// Sharable events
+const events = await sock.listSharableEvents();
+const created = await sock.createSharableEvent({
+  name: "Community call",
+  startTsSec: Math.floor(Date.now() / 1000) + 3600,
+  description: "Monthly catch-up",
+  location: { name: "Online" }
+});
+await sock.updateSharableEventRsvp(eventId, "going"); // 'going' | 'going_with_guest' | 'maybe' | 'not_going'
+const { linkToken } = await sock.getOrCreateSharableEventInviteLink(eventId);
+```
 
 ## Development checks
 

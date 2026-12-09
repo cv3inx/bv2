@@ -7,7 +7,18 @@ export namespace waLabelAssociationKey {
     function key(la: any): any;
     function compare(k1: any, k2: any): any;
 }
-export function makeInMemoryStore(config?: {}): {
+export function makeInMemoryStore(config?: {
+    maxChats?: number;
+    maxMessagesPerChat?: number;
+    maxContacts?: number;
+    maxPresences?: number;
+    maxGroupMetadata?: number;
+    maxLabelAssociations?: number;
+    logger?: any;
+    socket?: any;
+    chatKey?: any;
+    labelAssociationKey?: any;
+}): {
     chats: any;
     contacts: {};
     messages: {};

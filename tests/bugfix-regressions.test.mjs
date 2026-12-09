@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { mkdtemp, rm } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { makeInMemoryStore } from '../lib/Store/make-in-memory-store.js';
+import { LIDMappingStore } from '../lib/Signal/lid-mapping.js';
 
 const logger = { trace() {}, debug() {}, info() {}, warn() {}, error() {} };
 
@@ -84,6 +86,12 @@ test('sendMessage-style option copies leave caller options untouched', () => {
     assert.deepEqual(options, { additionalAttributes: {}, additionalNodes: [] });
 });
 
+test('socket routing uses the WebSocket scheme and ignores nameless creds updates', () => {
+    const source = readFileSync(new URL('../lib/Socket/socket.js', import.meta.url), 'utf8');
+    assert.match(source, /url\.protocol === 'wss:'/);
+    assert.match(source, /typeof name === 'string' && creds\.me\?\.name !== name/);
+});
+
 test('store keys LID chats consistently and update does not create phantom lists', async () => {
     const store = makeInMemoryStore({ logger });
     const ev = new EventEmitter();
@@ -111,7 +119,38 @@ test('store update and delete-all resolve a LID to the stored PN key', async () 
     assert.deepEqual(await store.loadMessages('456@s.whatsapp.net', 5), []);
 });
 
-test('stream:error reasons map like zapo-js; unknown is reconnectable, not badSession', async () => {
+test('WebSocketClient.close resolves for an already closed socket', async () => {
+    const { WebSocketClient } = await import('../lib/Socket/Client/websocket.js');
+    const { default: WebSocket } = await import('ws');
+    const client = new WebSocketClient(new URL('wss://example.invalid'), { logger });
+    client.socket = {
+        readyState: WebSocket.CLOSED,
+        once() { throw new Error('should not wait for close'); },
+        close() { throw new Error('should not close again'); }
+    };
+    await client.close();
+    assert.equal(client.socket, null);
+});
+
+test('reversed LID/PN pairs are stored in the correct direction', async () => {
+    const data = {};
+    const keys = {
+        get: async (type, ids) => Object.fromEntries(ids.filter(id => data[type]?.[id] !== undefined).map(id => [id, data[type][id]])),
+        set: async update => {
+            for (const [type, values] of Object.entries(update)) {
+                Object.assign(data[type] ??= {}, values);
+            }
+        },
+        transaction: async work => work()
+    };
+    const store = new LIDMappingStore(keys, logger);
+    await store.storeLIDPNMappings([{ lid: '123@s.whatsapp.net', pn: '456@lid' }]);
+    assert.equal(data['lid-mapping']['123'], '456');
+    assert.equal(data['lid-mapping']['456_reverse'], '123');
+    assert.equal(store.mappingCache.get('pn:123'), '456');
+    assert.equal(store.mappingCache.get('lid:456'), '123');
+});
+    test('stream:error reasons map like zapo-js; unknown is reconnectable, not badSession', async () => {
     const { getErrorCodeFromStreamError } = await import('../lib/Utils/generics.js');
     const se = (attrs, child) => ({ tag: 'stream:error', attrs, content: child ? [child] : [] });
     const code = n => getErrorCodeFromStreamError(n).statusCode;

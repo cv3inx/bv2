@@ -1,13 +1,18 @@
+import { proto } from '../../WAProto/index.js';
+import type { CanonicalRegistration } from './canonical-registration.js';
 export function generateLoginNode(userJid: any, config: any): proto.ClientPayload;
 export function generateRegistrationNode({ registrationId, signedPreKey, signedIdentityKey }: {
     registrationId: any;
     signedPreKey: any;
     signedIdentityKey: any;
 }, config: any): proto.ClientPayload;
-export function configureSuccessfulPairing(stanza: any, { advSecretKey, signedIdentityKey, signalIdentities }: {
+export function configureSuccessfulPairing(stanza: any, { advSecretKey, signedIdentityKey, signalIdentities, noiseKey }: {
     advSecretKey: any;
     signedIdentityKey: any;
     signalIdentities: any;
+    noiseKey?: {
+        public: any;
+    };
 }): {
     creds: {
         account: proto.ADVSignedDeviceIdentity;
@@ -18,6 +23,7 @@ export function configureSuccessfulPairing(stanza: any, { advSecretKey, signedId
         };
         signalIdentities: any[];
         platform: any;
+        registered: boolean;
     };
     reply: {
         tag: string;
@@ -38,7 +44,7 @@ export function configureSuccessfulPairing(stanza: any, { advSecretKey, signedId
             }[];
         }[];
     };
+    canonical: CanonicalRegistration;
 };
 export function encodeSignedDeviceIdentity(account: any, includeSignatureKey: any): any;
-import { proto } from '../../WAProto/index.js';
 //# sourceMappingURL=validate-connection.d.ts.map

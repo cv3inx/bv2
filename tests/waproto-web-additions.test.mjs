@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { proto } from '../WAProto/index.js';
+
+test('newer WA Web proto fields decode without dropping the Android/legacy superset', () => {
+    const message = proto.Message.fromObject({
+        newsletterAdminProfileMessageV2: { message: { conversation: 'channel-v2' } },
+        audioStickerPackMessage: { message: { conversation: 'sticker-pack' } }
+    });
+    assert.equal(message.newsletterAdminProfileMessageV2.message.conversation, 'channel-v2');
+    assert.equal(message.audioStickerPackMessage.message.conversation, 'sticker-pack');
+
+    const ext = proto.Message.ExtendedTextMessage.fromObject({
+        canonicalUrl: 'https://example.com',
+        faviconMMSMetadata: {}
+    });
+    assert.equal(ext.canonicalUrl, 'https://example.com');
+    assert.ok(ext.faviconMMSMetadata);
+
+    const poll = proto.Message.PollCreationMessage.fromObject({ shuffleOptions: true });
+    assert.equal(poll.shuffleOptions, true);
+    assert.equal(proto.MsgOpaqueData.PollOption.fromObject({ authoredIndex: 2 }).authoredIndex, 2);
+
+    const sticker = proto.StickerMetadata.fromObject({ audio: { url: 'https://example.com/a', waveform: new Uint8Array([1, 2]) } });
+    assert.equal(sticker.audio.url, 'https://example.com/a');
+    assert.deepEqual(Array.from(sticker.audio.waveform), [1, 2]);
+    assert.equal(proto.StickerAudio.fromObject({ seconds: 3 }).seconds, 3);
+
+    const root = proto.GroupRootKey.fromObject({ createdTimestampMs: 123, keySource: 1 });
+    assert.equal(Number(root.createdTimestampMs), 123);
+    assert.equal(root.keySource, 1);
+    assert.equal(proto.MsgOpaqueData.fromObject({ openingEncryptionNoticeOrigin: 2 }).openingEncryptionNoticeOrigin, 2);
+
+    // Android-only messages from bv2's superset must still exist.
+    assert.ok(proto.Message.PaymentDetailsMessage);
+    assert.ok(proto.Message.RequestLocationMessage);
+});

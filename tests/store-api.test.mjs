@@ -157,3 +157,31 @@ test('F29: opening a connection follows the owner channel and handles follow fai
     assert.equal(warnings.length, 1);
     assert.equal(warnings[0][0].err.message, 'newsletter temporarily unavailable');
 });
+
+test('store object caches are bounded by configurable limits', async () => {
+    const store = makeInMemoryStore({
+        logger,
+        maxContacts: 2,
+        maxPresences: 2,
+        maxGroupMetadata: 1,
+        maxLabelAssociations: 2
+    });
+    const ev = new EventEmitter();
+    store.bind(ev);
+    ev.emit('contacts.upsert', [{ id: 'a' }, { id: 'b' }, { id: 'c' }]);
+    assert.deepEqual(Object.keys(store.contacts), ['b', 'c']);
+    ev.emit('presence.update', { id: 'p1', presences: {} });
+    ev.emit('presence.update', { id: 'p2', presences: {} });
+    ev.emit('presence.update', { id: 'p3', presences: {} });
+    assert.deepEqual(Object.keys(store.presences), ['p2', 'p3']);
+    await store.fetchGroupMetadata('g1', { groupMetadata: async () => ({ id: 'g1', subject: 'one' }) });
+    await store.fetchGroupMetadata('g2', { groupMetadata: async () => ({ id: 'g2', subject: 'two' }) });
+    assert.deepEqual(Object.keys(store.groupMetadata), ['g2']);
+    for (const labelId of ['l1', 'l2', 'l3']) {
+        ev.emit('labels.association', {
+            type: 'add',
+            association: { type: 'custom', chatId: 'c', messageId: `m-${labelId}`, labelId }
+        });
+    }
+    assert.equal(store.labelAssociations.length, 2);
+});

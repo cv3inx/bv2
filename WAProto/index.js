@@ -52744,11 +52744,25 @@ export const proto = $root.proto = (() => {
                         this[keys[i]] = properties[keys[i]];
         }
 
+        GroupRootKey.prototype.createdTimestampMs = null;
+        GroupRootKey.prototype.keySource = null;
         GroupRootKey.prototype.keyId = null;
         GroupRootKey.prototype.rootKey = null;
         GroupRootKey.prototype.isCurrent = null;
 
         let $oneOfFields;
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(GroupRootKey.prototype, "_createdTimestampMs", {
+            get: $util.oneOfGetter($oneOfFields = ["createdTimestampMs"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(GroupRootKey.prototype, "_keySource", {
+            get: $util.oneOfGetter($oneOfFields = ["keySource"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
 
         // Virtual OneOf for proto3 optional field
         Object.defineProperty(GroupRootKey.prototype, "_keyId", {
@@ -52785,6 +52799,10 @@ export const proto = $root.proto = (() => {
                 writer.uint32(18).bytes(message.rootKey);
             if (message.isCurrent != null && Object.hasOwnProperty.call(message, "isCurrent"))
                 writer.uint32(24).bool(message.isCurrent);
+            if (message.createdTimestampMs != null && Object.hasOwnProperty.call(message, "createdTimestampMs"))
+                writer.uint32(32).int64(message.createdTimestampMs);
+            if (message.keySource != null && Object.hasOwnProperty.call(message, "keySource"))
+                writer.uint32(40).int32(message.keySource);
             return writer;
         };
 
@@ -52811,6 +52829,14 @@ export const proto = $root.proto = (() => {
                 if (tag === error)
                     break;
                 switch (tag >>> 3) {
+                case 4: {
+                        message.createdTimestampMs = reader.int64();
+                        break;
+                    }
+                case 5: {
+                        message.keySource = reader.int32();
+                        break;
+                    }
                 case 1: {
                         message.keyId = reader.string();
                         break;
@@ -52846,6 +52872,17 @@ export const proto = $root.proto = (() => {
             if (long > $util.recursionLimit)
                 throw Error("maximum nesting depth exceeded");
             let message = new $root.proto.GroupRootKey();
+            if (object.createdTimestampMs != null)
+                if ($util.Long)
+                    message.createdTimestampMs = $util.Long.fromValue(object.createdTimestampMs, false);
+                else if (typeof object.createdTimestampMs === "string")
+                    message.createdTimestampMs = parseInt(object.createdTimestampMs, 10);
+                else if (typeof object.createdTimestampMs === "number")
+                    message.createdTimestampMs = object.createdTimestampMs;
+                else if (typeof object.createdTimestampMs === "object")
+                    message.createdTimestampMs = new $util.LongBits(object.createdTimestampMs.low >>> 0, object.createdTimestampMs.high >>> 0).toNumber();
+            if (object.keySource != null)
+                message.keySource = object.keySource | 0;
             if (object.keyId != null)
                 message.keyId = String(object.keyId);
             if (object.rootKey != null)
@@ -52880,6 +52917,21 @@ export const proto = $root.proto = (() => {
                 object.isCurrent = message.isCurrent;
                 if (options.oneofs)
                     object._isCurrent = "isCurrent";
+            }
+            if (message.createdTimestampMs != null && Object.hasOwnProperty.call(message, "createdTimestampMs")) {
+                if (typeof BigInt !== "undefined" && options.longs === BigInt)
+                    object.createdTimestampMs = typeof message.createdTimestampMs === "number" ? BigInt(message.createdTimestampMs) : $util.Long.fromBits(message.createdTimestampMs.low >>> 0, message.createdTimestampMs.high >>> 0, false).toBigInt();
+                else if (typeof message.createdTimestampMs === "number")
+                    object.createdTimestampMs = options.longs === String ? String(message.createdTimestampMs) : message.createdTimestampMs;
+                else
+                    object.createdTimestampMs = options.longs === String ? longToString(message.createdTimestampMs) : options.longs === Number ? longToNumber(message.createdTimestampMs) : message.createdTimestampMs;
+                if (options.oneofs)
+                    object._createdTimestampMs = "createdTimestampMs";
+            }
+            if (message.keySource != null && Object.hasOwnProperty.call(message, "keySource")) {
+                object.keySource = message.keySource;
+                if (options.oneofs)
+                    object._keySource = "keySource";
             }
             return object;
         };
@@ -61797,6 +61849,8 @@ export const proto = $root.proto = (() => {
                         this[keys[i]] = properties[keys[i]];
         }
 
+        Message.prototype.newsletterAdminProfileMessageV2 = null;
+        Message.prototype.audioStickerPackMessage = null;
         Message.prototype.conversation = null;
         Message.prototype.senderKeyDistributionMessage = null;
         Message.prototype.imageMessage = null;
@@ -61919,6 +61973,18 @@ export const proto = $root.proto = (() => {
         Message.prototype.paymentDetailsMessage = null;
 
         let $oneOfFields;
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(Message.prototype, "_newsletterAdminProfileMessageV2", {
+            get: $util.oneOfGetter($oneOfFields = ["newsletterAdminProfileMessageV2"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(Message.prototype, "_audioStickerPackMessage", {
+            get: $util.oneOfGetter($oneOfFields = ["audioStickerPackMessage"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
 
         // Virtual OneOf for proto3 optional field
         Object.defineProperty(Message.prototype, "_conversation", {
@@ -62843,6 +62909,8 @@ export const proto = $root.proto = (() => {
                 $root.proto.Message.PollResultSnapshotMessage.encode(message.pollResultSnapshotMessageV3, writer.uint32(922).fork(), q + 1).ldelim();
             if (message.newsletterAdminProfileMessage != null && Object.hasOwnProperty.call(message, "newsletterAdminProfileMessage"))
                 $root.proto.Message.FutureProofMessage.encode(message.newsletterAdminProfileMessage, writer.uint32(930).fork(), q + 1).ldelim();
+            if (message.newsletterAdminProfileMessageV2 != null && Object.hasOwnProperty.call(message, "newsletterAdminProfileMessageV2"))
+                $root.proto.Message.FutureProofMessage.encode(message.newsletterAdminProfileMessageV2, writer.uint32(938).fork(), q + 1).ldelim();
             if (message.spoilerMessage != null && Object.hasOwnProperty.call(message, "spoilerMessage"))
                 $root.proto.Message.FutureProofMessage.encode(message.spoilerMessage, writer.uint32(946).fork(), q + 1).ldelim();
             if (message.pollCreationMessageV6 != null && Object.hasOwnProperty.call(message, "pollCreationMessageV6"))
@@ -62891,6 +62959,8 @@ export const proto = $root.proto = (() => {
                 $root.proto.Message.VideoMessage.encode(message.instantVideoMessage, writer.uint32(1122).fork(), q + 1).ldelim();
             if (message.paymentDetailsMessage != null && Object.hasOwnProperty.call(message, "paymentDetailsMessage"))
                 $root.proto.Message.PaymentDetailsMessage.encode(message.paymentDetailsMessage, writer.uint32(1130).fork(), q + 1).ldelim();
+            if (message.audioStickerPackMessage != null && Object.hasOwnProperty.call(message, "audioStickerPackMessage"))
+                $root.proto.Message.FutureProofMessage.encode(message.audioStickerPackMessage, writer.uint32(1138).fork(), q + 1).ldelim();
             return writer;
         };
 
@@ -62917,6 +62987,14 @@ export const proto = $root.proto = (() => {
                 if (tag === error)
                     break;
                 switch (tag >>> 3) {
+                case 117: {
+                        message.newsletterAdminProfileMessageV2 = $root.proto.Message.FutureProofMessage.decode(reader, reader.uint32(), undefined, long + 1);
+                        break;
+                    }
+                case 142: {
+                        message.audioStickerPackMessage = $root.proto.Message.FutureProofMessage.decode(reader, reader.uint32(), undefined, long + 1);
+                        break;
+                    }
                 case 1: {
                         message.conversation = reader.string();
                         break;
@@ -63420,6 +63498,16 @@ export const proto = $root.proto = (() => {
             if (long > $util.recursionLimit)
                 throw Error("maximum nesting depth exceeded");
             let message = new $root.proto.Message();
+            if (object.newsletterAdminProfileMessageV2 != null) {
+                if (!$util.isObject(object.newsletterAdminProfileMessageV2))
+                    throw TypeError(".proto.Message.newsletterAdminProfileMessageV2: object expected");
+                message.newsletterAdminProfileMessageV2 = $root.proto.Message.FutureProofMessage.fromObject(object.newsletterAdminProfileMessageV2, long + 1);
+            }
+            if (object.audioStickerPackMessage != null) {
+                if (!$util.isObject(object.audioStickerPackMessage))
+                    throw TypeError(".proto.Message.audioStickerPackMessage: object expected");
+                message.audioStickerPackMessage = $root.proto.Message.FutureProofMessage.fromObject(object.audioStickerPackMessage, long + 1);
+            }
             if (object.conversation != null)
                 message.conversation = String(object.conversation);
             if (object.senderKeyDistributionMessage != null) {
@@ -64508,6 +64596,11 @@ export const proto = $root.proto = (() => {
                 if (options.oneofs)
                     object._newsletterAdminProfileMessage = "newsletterAdminProfileMessage";
             }
+            if (message.newsletterAdminProfileMessageV2 != null && Object.hasOwnProperty.call(message, "newsletterAdminProfileMessageV2")) {
+                object.newsletterAdminProfileMessageV2 = $root.proto.Message.FutureProofMessage.toObject(message.newsletterAdminProfileMessageV2, options, q + 1);
+                if (options.oneofs)
+                    object._newsletterAdminProfileMessageV2 = "newsletterAdminProfileMessageV2";
+            }
             if (message.spoilerMessage != null && Object.hasOwnProperty.call(message, "spoilerMessage")) {
                 object.spoilerMessage = $root.proto.Message.FutureProofMessage.toObject(message.spoilerMessage, options, q + 1);
                 if (options.oneofs)
@@ -64627,6 +64720,11 @@ export const proto = $root.proto = (() => {
                 object.paymentDetailsMessage = $root.proto.Message.PaymentDetailsMessage.toObject(message.paymentDetailsMessage, options, q + 1);
                 if (options.oneofs)
                     object._paymentDetailsMessage = "paymentDetailsMessage";
+            }
+            if (message.audioStickerPackMessage != null && Object.hasOwnProperty.call(message, "audioStickerPackMessage")) {
+                object.audioStickerPackMessage = $root.proto.Message.FutureProofMessage.toObject(message.audioStickerPackMessage, options, q + 1);
+                if (options.oneofs)
+                    object._audioStickerPackMessage = "audioStickerPackMessage";
             }
             return object;
         };
@@ -73560,6 +73658,7 @@ export const proto = $root.proto = (() => {
                             this[keys[i]] = properties[keys[i]];
             }
 
+            ExtendedTextMessage.prototype.canonicalUrl = null;
             ExtendedTextMessage.prototype.text = null;
             ExtendedTextMessage.prototype.matchedText = null;
             ExtendedTextMessage.prototype.description = null;
@@ -73585,7 +73684,7 @@ export const proto = $root.proto = (() => {
             ExtendedTextMessage.prototype.viewOnce = null;
             ExtendedTextMessage.prototype.videoHeight = null;
             ExtendedTextMessage.prototype.videoWidth = null;
-            ExtendedTextMessage.prototype.faviconMmsMetadata = null;
+            ExtendedTextMessage.prototype.faviconMMSMetadata = null;
             ExtendedTextMessage.prototype.linkPreviewMetadata = null;
             ExtendedTextMessage.prototype.paymentLinkMetadata = null;
             ExtendedTextMessage.prototype.endCardTiles = $util.emptyArray;
@@ -73594,6 +73693,12 @@ export const proto = $root.proto = (() => {
             ExtendedTextMessage.prototype.paymentExtendedMetadata = null;
 
             let $oneOfFields;
+
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(ExtendedTextMessage.prototype, "_canonicalUrl", {
+                get: $util.oneOfGetter($oneOfFields = ["canonicalUrl"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
 
             // Virtual OneOf for proto3 optional field
             Object.defineProperty(ExtendedTextMessage.prototype, "_text", {
@@ -73746,8 +73851,8 @@ export const proto = $root.proto = (() => {
             });
 
             // Virtual OneOf for proto3 optional field
-            Object.defineProperty(ExtendedTextMessage.prototype, "_faviconMmsMetadata", {
-                get: $util.oneOfGetter($oneOfFields = ["faviconMmsMetadata"]),
+            Object.defineProperty(ExtendedTextMessage.prototype, "_faviconMMSMetadata", {
+                get: $util.oneOfGetter($oneOfFields = ["faviconMMSMetadata"]),
                 set: $util.oneOfSetter($oneOfFields)
             });
 
@@ -73796,6 +73901,8 @@ export const proto = $root.proto = (() => {
                     writer.uint32(10).string(message.text);
                 if (message.matchedText != null && Object.hasOwnProperty.call(message, "matchedText"))
                     writer.uint32(18).string(message.matchedText);
+                if (message.canonicalUrl != null && Object.hasOwnProperty.call(message, "canonicalUrl"))
+                    writer.uint32(34).string(message.canonicalUrl);
                 if (message.description != null && Object.hasOwnProperty.call(message, "description"))
                     writer.uint32(42).string(message.description);
                 if (message.title != null && Object.hasOwnProperty.call(message, "title"))
@@ -73842,8 +73949,8 @@ export const proto = $root.proto = (() => {
                     writer.uint32(248).uint32(message.videoHeight);
                 if (message.videoWidth != null && Object.hasOwnProperty.call(message, "videoWidth"))
                     writer.uint32(256).uint32(message.videoWidth);
-                if (message.faviconMmsMetadata != null && Object.hasOwnProperty.call(message, "faviconMmsMetadata"))
-                    $root.proto.Message.MMSThumbnailMetadata.encode(message.faviconMmsMetadata, writer.uint32(266).fork(), q + 1).ldelim();
+                if (message.faviconMMSMetadata != null && Object.hasOwnProperty.call(message, "faviconMMSMetadata"))
+                    $root.proto.Message.MMSThumbnailMetadata.encode(message.faviconMMSMetadata, writer.uint32(266).fork(), q + 1).ldelim();
                 if (message.linkPreviewMetadata != null && Object.hasOwnProperty.call(message, "linkPreviewMetadata"))
                     $root.proto.Message.LinkPreviewMetadata.encode(message.linkPreviewMetadata, writer.uint32(274).fork(), q + 1).ldelim();
                 if (message.paymentLinkMetadata != null && Object.hasOwnProperty.call(message, "paymentLinkMetadata"))
@@ -73883,6 +73990,10 @@ export const proto = $root.proto = (() => {
                     if (tag === error)
                         break;
                     switch (tag >>> 3) {
+                    case 4: {
+                            message.canonicalUrl = reader.string();
+                            break;
+                        }
                     case 1: {
                             message.text = reader.string();
                             break;
@@ -73984,7 +74095,7 @@ export const proto = $root.proto = (() => {
                             break;
                         }
                     case 33: {
-                            message.faviconMmsMetadata = $root.proto.Message.MMSThumbnailMetadata.decode(reader, reader.uint32(), undefined, long + 1);
+                            message.faviconMMSMetadata = $root.proto.Message.MMSThumbnailMetadata.decode(reader, reader.uint32(), undefined, long + 1);
                             break;
                         }
                     case 34: {
@@ -74036,6 +74147,8 @@ export const proto = $root.proto = (() => {
                 if (long > $util.recursionLimit)
                     throw Error("maximum nesting depth exceeded");
                 let message = new $root.proto.Message.ExtendedTextMessage();
+                if (object.canonicalUrl != null)
+                    message.canonicalUrl = String(object.canonicalUrl);
                 if (object.text != null)
                     message.text = String(object.text);
                 if (object.matchedText != null)
@@ -74223,10 +74336,10 @@ export const proto = $root.proto = (() => {
                     message.videoHeight = object.videoHeight >>> 0;
                 if (object.videoWidth != null)
                     message.videoWidth = object.videoWidth >>> 0;
-                if (object.faviconMmsMetadata != null) {
-                    if (!$util.isObject(object.faviconMmsMetadata))
-                        throw TypeError(".proto.Message.ExtendedTextMessage.faviconMmsMetadata: object expected");
-                    message.faviconMmsMetadata = $root.proto.Message.MMSThumbnailMetadata.fromObject(object.faviconMmsMetadata, long + 1);
+                if (object.faviconMMSMetadata != null) {
+                    if (!$util.isObject(object.faviconMMSMetadata))
+                        throw TypeError(".proto.Message.ExtendedTextMessage.faviconMMSMetadata: object expected");
+                    message.faviconMMSMetadata = $root.proto.Message.MMSThumbnailMetadata.fromObject(object.faviconMMSMetadata, long + 1);
                 }
                 if (object.linkPreviewMetadata != null) {
                     if (!$util.isObject(object.linkPreviewMetadata))
@@ -74282,6 +74395,11 @@ export const proto = $root.proto = (() => {
                     object.matchedText = message.matchedText;
                     if (options.oneofs)
                         object._matchedText = "matchedText";
+                }
+                if (message.canonicalUrl != null && Object.hasOwnProperty.call(message, "canonicalUrl")) {
+                    object.canonicalUrl = message.canonicalUrl;
+                    if (options.oneofs)
+                        object._canonicalUrl = "canonicalUrl";
                 }
                 if (message.description != null && Object.hasOwnProperty.call(message, "description")) {
                     object.description = message.description;
@@ -74403,10 +74521,10 @@ export const proto = $root.proto = (() => {
                     if (options.oneofs)
                         object._videoWidth = "videoWidth";
                 }
-                if (message.faviconMmsMetadata != null && Object.hasOwnProperty.call(message, "faviconMmsMetadata")) {
-                    object.faviconMmsMetadata = $root.proto.Message.MMSThumbnailMetadata.toObject(message.faviconMmsMetadata, options, q + 1);
+                if (message.faviconMMSMetadata != null && Object.hasOwnProperty.call(message, "faviconMMSMetadata")) {
+                    object.faviconMMSMetadata = $root.proto.Message.MMSThumbnailMetadata.toObject(message.faviconMMSMetadata, options, q + 1);
                     if (options.oneofs)
-                        object._faviconMmsMetadata = "faviconMmsMetadata";
+                        object._faviconMMSMetadata = "faviconMMSMetadata";
                 }
                 if (message.linkPreviewMetadata != null && Object.hasOwnProperty.call(message, "linkPreviewMetadata")) {
                     object.linkPreviewMetadata = $root.proto.Message.LinkPreviewMetadata.toObject(message.linkPreviewMetadata, options, q + 1);
@@ -94593,6 +94711,7 @@ export const proto = $root.proto = (() => {
                             this[keys[i]] = properties[keys[i]];
             }
 
+            PollCreationMessage.prototype.shuffleOptions = null;
             PollCreationMessage.prototype.encKey = null;
             PollCreationMessage.prototype.name = null;
             PollCreationMessage.prototype.options = $util.emptyArray;
@@ -94606,6 +94725,12 @@ export const proto = $root.proto = (() => {
             PollCreationMessage.prototype.allowAddOption = null;
 
             let $oneOfFields;
+
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(PollCreationMessage.prototype, "_shuffleOptions", {
+                get: $util.oneOfGetter($oneOfFields = ["shuffleOptions"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
 
             // Virtual OneOf for proto3 optional field
             Object.defineProperty(PollCreationMessage.prototype, "_encKey", {
@@ -94701,6 +94826,8 @@ export const proto = $root.proto = (() => {
                     writer.uint32(80).bool(message.hideParticipantName);
                 if (message.allowAddOption != null && Object.hasOwnProperty.call(message, "allowAddOption"))
                     writer.uint32(88).bool(message.allowAddOption);
+                if (message.shuffleOptions != null && Object.hasOwnProperty.call(message, "shuffleOptions"))
+                    writer.uint32(96).bool(message.shuffleOptions);
                 return writer;
             };
 
@@ -94727,6 +94854,10 @@ export const proto = $root.proto = (() => {
                     if (tag === error)
                         break;
                     switch (tag >>> 3) {
+                    case 12: {
+                            message.shuffleOptions = reader.bool();
+                            break;
+                        }
                     case 1: {
                             message.encKey = reader.bytes();
                             break;
@@ -94796,6 +94927,8 @@ export const proto = $root.proto = (() => {
                 if (long > $util.recursionLimit)
                     throw Error("maximum nesting depth exceeded");
                 let message = new $root.proto.Message.PollCreationMessage();
+                if (object.shuffleOptions != null)
+                    message.shuffleOptions = Boolean(object.shuffleOptions);
                 if (object.encKey != null)
                     if (typeof object.encKey === "string")
                         $util.base64.decode(object.encKey, message.encKey = $util.newBuffer($util.base64.length(object.encKey)), 0);
@@ -94946,6 +95079,11 @@ export const proto = $root.proto = (() => {
                     object.allowAddOption = message.allowAddOption;
                     if (options.oneofs)
                         object._allowAddOption = "allowAddOption";
+                }
+                if (message.shuffleOptions != null && Object.hasOwnProperty.call(message, "shuffleOptions")) {
+                    object.shuffleOptions = message.shuffleOptions;
+                    if (options.oneofs)
+                        object._shuffleOptions = "shuffleOptions";
                 }
                 return object;
             };
@@ -108501,6 +108639,8 @@ export const proto = $root.proto = (() => {
                         this[keys[i]] = properties[keys[i]];
         }
 
+        MsgOpaqueData.prototype.pollShuffleOptions = null;
+        MsgOpaqueData.prototype.openingEncryptionNoticeOrigin = null;
         MsgOpaqueData.prototype.body = null;
         MsgOpaqueData.prototype.caption = null;
         MsgOpaqueData.prototype.lng = null;
@@ -108566,6 +108706,18 @@ export const proto = $root.proto = (() => {
         MsgOpaqueData.prototype.sharableEventInviteLastUpdatedTsUsec = null;
 
         let $oneOfFields;
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(MsgOpaqueData.prototype, "_pollShuffleOptions", {
+            get: $util.oneOfGetter($oneOfFields = ["pollShuffleOptions"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(MsgOpaqueData.prototype, "_openingEncryptionNoticeOrigin", {
+            get: $util.oneOfGetter($oneOfFields = ["openingEncryptionNoticeOrigin"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
 
         // Virtual OneOf for proto3 optional field
         Object.defineProperty(MsgOpaqueData.prototype, "_body", {
@@ -109077,6 +109229,10 @@ export const proto = $root.proto = (() => {
                 writer.uint32(538).string(message.sharableEventInviteCoverImageHandle);
             if (message.sharableEventInviteLastUpdatedTsUsec != null && Object.hasOwnProperty.call(message, "sharableEventInviteLastUpdatedTsUsec"))
                 writer.uint32(544).int64(message.sharableEventInviteLastUpdatedTsUsec);
+            if (message.pollShuffleOptions != null && Object.hasOwnProperty.call(message, "pollShuffleOptions"))
+                writer.uint32(560).bool(message.pollShuffleOptions);
+            if (message.openingEncryptionNoticeOrigin != null && Object.hasOwnProperty.call(message, "openingEncryptionNoticeOrigin"))
+                writer.uint32(568).int32(message.openingEncryptionNoticeOrigin);
             return writer;
         };
 
@@ -109103,6 +109259,14 @@ export const proto = $root.proto = (() => {
                 if (tag === error)
                     break;
                 switch (tag >>> 3) {
+                case 70: {
+                        message.pollShuffleOptions = reader.bool();
+                        break;
+                    }
+                case 71: {
+                        message.openingEncryptionNoticeOrigin = reader.int32();
+                        break;
+                    }
                 case 1: {
                         message.body = reader.string();
                         break;
@@ -109380,6 +109544,10 @@ export const proto = $root.proto = (() => {
             if (long > $util.recursionLimit)
                 throw Error("maximum nesting depth exceeded");
             let message = new $root.proto.MsgOpaqueData();
+            if (object.pollShuffleOptions != null)
+                message.pollShuffleOptions = Boolean(object.pollShuffleOptions);
+            if (object.openingEncryptionNoticeOrigin != null)
+                message.openingEncryptionNoticeOrigin = object.openingEncryptionNoticeOrigin | 0;
             if (object.body != null)
                 message.body = String(object.body);
             if (object.caption != null)
@@ -109996,6 +110164,16 @@ export const proto = $root.proto = (() => {
                     object.sharableEventInviteLastUpdatedTsUsec = options.longs === String ? longToString(message.sharableEventInviteLastUpdatedTsUsec) : options.longs === Number ? longToNumber(message.sharableEventInviteLastUpdatedTsUsec) : message.sharableEventInviteLastUpdatedTsUsec;
                 if (options.oneofs)
                     object._sharableEventInviteLastUpdatedTsUsec = "sharableEventInviteLastUpdatedTsUsec";
+            }
+            if (message.pollShuffleOptions != null && Object.hasOwnProperty.call(message, "pollShuffleOptions")) {
+                object.pollShuffleOptions = message.pollShuffleOptions;
+                if (options.oneofs)
+                    object._pollShuffleOptions = "pollShuffleOptions";
+            }
+            if (message.openingEncryptionNoticeOrigin != null && Object.hasOwnProperty.call(message, "openingEncryptionNoticeOrigin")) {
+                object.openingEncryptionNoticeOrigin = message.openingEncryptionNoticeOrigin;
+                if (options.oneofs)
+                    object._openingEncryptionNoticeOrigin = "openingEncryptionNoticeOrigin";
             }
             return object;
         };
@@ -111163,6 +111341,7 @@ export const proto = $root.proto = (() => {
                             this[keys[i]] = properties[keys[i]];
             }
 
+            PollOption.prototype.authoredIndex = null;
             PollOption.prototype.name = null;
             PollOption.prototype.hash = null;
             PollOption.prototype.addOptionMsgKey = null;
@@ -111170,6 +111349,12 @@ export const proto = $root.proto = (() => {
             PollOption.prototype.addOptionMsgT = null;
 
             let $oneOfFields;
+
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(PollOption.prototype, "_authoredIndex", {
+                get: $util.oneOfGetter($oneOfFields = ["authoredIndex"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
 
             // Virtual OneOf for proto3 optional field
             Object.defineProperty(PollOption.prototype, "_name", {
@@ -111222,6 +111407,8 @@ export const proto = $root.proto = (() => {
                     writer.uint32(32).uint32(message.localId);
                 if (message.addOptionMsgT != null && Object.hasOwnProperty.call(message, "addOptionMsgT"))
                     writer.uint32(40).uint32(message.addOptionMsgT);
+                if (message.authoredIndex != null && Object.hasOwnProperty.call(message, "authoredIndex"))
+                    writer.uint32(48).uint32(message.authoredIndex);
                 return writer;
             };
 
@@ -111248,6 +111435,10 @@ export const proto = $root.proto = (() => {
                     if (tag === error)
                         break;
                     switch (tag >>> 3) {
+                    case 6: {
+                            message.authoredIndex = reader.uint32();
+                            break;
+                        }
                     case 1: {
                             message.name = reader.string();
                             break;
@@ -111291,6 +111482,8 @@ export const proto = $root.proto = (() => {
                 if (long > $util.recursionLimit)
                     throw Error("maximum nesting depth exceeded");
                 let message = new $root.proto.MsgOpaqueData.PollOption();
+                if (object.authoredIndex != null)
+                    message.authoredIndex = object.authoredIndex >>> 0;
                 if (object.name != null)
                     message.name = String(object.name);
                 if (object.hash != null)
@@ -111336,6 +111529,11 @@ export const proto = $root.proto = (() => {
                     object.addOptionMsgT = message.addOptionMsgT;
                     if (options.oneofs)
                         object._addOptionMsgT = "addOptionMsgT";
+                }
+                if (message.authoredIndex != null && Object.hasOwnProperty.call(message, "authoredIndex")) {
+                    object.authoredIndex = message.authoredIndex;
+                    if (options.oneofs)
+                        object._authoredIndex = "authoredIndex";
                 }
                 return object;
             };
@@ -129854,6 +130052,7 @@ export const proto = $root.proto = (() => {
                         this[keys[i]] = properties[keys[i]];
         }
 
+        StickerMetadata.prototype.audio = null;
         StickerMetadata.prototype.url = null;
         StickerMetadata.prototype.fileSha256 = null;
         StickerMetadata.prototype.fileEncSha256 = null;
@@ -129870,6 +130069,12 @@ export const proto = $root.proto = (() => {
         StickerMetadata.prototype.isAvatarSticker = null;
 
         let $oneOfFields;
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(StickerMetadata.prototype, "_audio", {
+            get: $util.oneOfGetter($oneOfFields = ["audio"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
 
         // Virtual OneOf for proto3 optional field
         Object.defineProperty(StickerMetadata.prototype, "_url", {
@@ -129994,6 +130199,8 @@ export const proto = $root.proto = (() => {
                 writer.uint32(106).string(message.imageHash);
             if (message.isAvatarSticker != null && Object.hasOwnProperty.call(message, "isAvatarSticker"))
                 writer.uint32(112).bool(message.isAvatarSticker);
+            if (message.audio != null && Object.hasOwnProperty.call(message, "audio"))
+                $root.proto.StickerAudio.encode(message.audio, writer.uint32(122).fork(), q + 1).ldelim();
             return writer;
         };
 
@@ -130020,6 +130227,10 @@ export const proto = $root.proto = (() => {
                 if (tag === error)
                     break;
                 switch (tag >>> 3) {
+                case 15: {
+                        message.audio = $root.proto.StickerAudio.decode(reader, reader.uint32(), undefined, long + 1);
+                        break;
+                    }
                 case 1: {
                         message.url = reader.string();
                         break;
@@ -130099,6 +130310,11 @@ export const proto = $root.proto = (() => {
             if (long > $util.recursionLimit)
                 throw Error("maximum nesting depth exceeded");
             let message = new $root.proto.StickerMetadata();
+            if (object.audio != null) {
+                if (!$util.isObject(object.audio))
+                    throw TypeError(".proto.StickerMetadata.audio: object expected");
+                message.audio = $root.proto.StickerAudio.fromObject(object.audio, long + 1);
+            }
             if (object.url != null)
                 message.url = String(object.url);
             if (object.fileSha256 != null)
@@ -130240,6 +130456,11 @@ export const proto = $root.proto = (() => {
                 object.isAvatarSticker = message.isAvatarSticker;
                 if (options.oneofs)
                     object._isAvatarSticker = "isAvatarSticker";
+            }
+            if (message.audio != null && Object.hasOwnProperty.call(message, "audio")) {
+                object.audio = $root.proto.StickerAudio.toObject(message.audio, options, q + 1);
+                if (options.oneofs)
+                    object._audio = "audio";
             }
             return object;
         };
@@ -146449,6 +146670,7 @@ export const proto = $root.proto = (() => {
                             this[keys[i]] = properties[keys[i]];
             }
 
+            StickerAction.prototype.audio = null;
             StickerAction.prototype.url = null;
             StickerAction.prototype.fileEncSha256 = null;
             StickerAction.prototype.mediaKey = null;
@@ -146464,6 +146686,12 @@ export const proto = $root.proto = (() => {
             StickerAction.prototype.isAvatarSticker = null;
 
             let $oneOfFields;
+
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(StickerAction.prototype, "_audio", {
+                get: $util.oneOfGetter($oneOfFields = ["audio"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
 
             // Virtual OneOf for proto3 optional field
             Object.defineProperty(StickerAction.prototype, "_url", {
@@ -146580,6 +146808,8 @@ export const proto = $root.proto = (() => {
                     writer.uint32(98).string(message.imageHash);
                 if (message.isAvatarSticker != null && Object.hasOwnProperty.call(message, "isAvatarSticker"))
                     writer.uint32(104).bool(message.isAvatarSticker);
+                if (message.audio != null && Object.hasOwnProperty.call(message, "audio"))
+                    $root.proto.StickerAudio.encode(message.audio, writer.uint32(114).fork(), q + 1).ldelim();
                 return writer;
             };
 
@@ -146606,6 +146836,10 @@ export const proto = $root.proto = (() => {
                     if (tag === error)
                         break;
                     switch (tag >>> 3) {
+                    case 14: {
+                            message.audio = $root.proto.StickerAudio.decode(reader, reader.uint32(), undefined, long + 1);
+                            break;
+                        }
                     case 1: {
                             message.url = reader.string();
                             break;
@@ -146681,6 +146915,11 @@ export const proto = $root.proto = (() => {
                 if (long > $util.recursionLimit)
                     throw Error("maximum nesting depth exceeded");
                 let message = new $root.proto.SyncActionValue.StickerAction();
+                if (object.audio != null) {
+                    if (!$util.isObject(object.audio))
+                        throw TypeError(".proto.SyncActionValue.StickerAction.audio: object expected");
+                    message.audio = $root.proto.StickerAudio.fromObject(object.audio, long + 1);
+                }
                 if (object.url != null)
                     message.url = String(object.url);
                 if (object.fileEncSha256 != null)
@@ -146800,6 +147039,11 @@ export const proto = $root.proto = (() => {
                     object.isAvatarSticker = message.isAvatarSticker;
                     if (options.oneofs)
                         object._isAvatarSticker = "isAvatarSticker";
+                }
+                if (message.audio != null && Object.hasOwnProperty.call(message, "audio")) {
+                    object.audio = $root.proto.StickerAudio.toObject(message.audio, options, q + 1);
+                    if (options.oneofs)
+                        object._audio = "audio";
                 }
                 return object;
             };
@@ -160388,6 +160632,342 @@ export const proto = $root.proto = (() => {
         };
 
         return Reportable;
+    })();
+
+    proto.StickerAudio = (function() {
+
+        function StickerAudio(properties) {
+            if (properties)
+                for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                        this[keys[i]] = properties[keys[i]];
+        }
+
+        StickerAudio.prototype.url = null;
+        StickerAudio.prototype.mimetype = null;
+        StickerAudio.prototype.fileSha256 = null;
+        StickerAudio.prototype.fileLength = null;
+        StickerAudio.prototype.seconds = null;
+        StickerAudio.prototype.mediaKey = null;
+        StickerAudio.prototype.fileEncSha256 = null;
+        StickerAudio.prototype.directPath = null;
+        StickerAudio.prototype.mediaKeyTimestamp = null;
+        StickerAudio.prototype.waveform = null;
+
+        let $oneOfFields;
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(StickerAudio.prototype, "_url", {
+            get: $util.oneOfGetter($oneOfFields = ["url"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(StickerAudio.prototype, "_mimetype", {
+            get: $util.oneOfGetter($oneOfFields = ["mimetype"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(StickerAudio.prototype, "_fileSha256", {
+            get: $util.oneOfGetter($oneOfFields = ["fileSha256"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(StickerAudio.prototype, "_fileLength", {
+            get: $util.oneOfGetter($oneOfFields = ["fileLength"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(StickerAudio.prototype, "_seconds", {
+            get: $util.oneOfGetter($oneOfFields = ["seconds"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(StickerAudio.prototype, "_mediaKey", {
+            get: $util.oneOfGetter($oneOfFields = ["mediaKey"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(StickerAudio.prototype, "_fileEncSha256", {
+            get: $util.oneOfGetter($oneOfFields = ["fileEncSha256"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(StickerAudio.prototype, "_directPath", {
+            get: $util.oneOfGetter($oneOfFields = ["directPath"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(StickerAudio.prototype, "_mediaKeyTimestamp", {
+            get: $util.oneOfGetter($oneOfFields = ["mediaKeyTimestamp"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(StickerAudio.prototype, "_waveform", {
+            get: $util.oneOfGetter($oneOfFields = ["waveform"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        StickerAudio.create = function create(properties) {
+            return new StickerAudio(properties);
+        };
+
+        StickerAudio.encode = function encode(message, writer, q) {
+            if (!writer)
+                writer = $Writer.create();
+            if (q === undefined)
+                q = 0;
+            if (q > $util.recursionLimit)
+                throw Error("max depth exceeded");
+            if (message.url != null && Object.hasOwnProperty.call(message, "url"))
+                writer.uint32(10).string(message.url);
+            if (message.mimetype != null && Object.hasOwnProperty.call(message, "mimetype"))
+                writer.uint32(18).string(message.mimetype);
+            if (message.fileSha256 != null && Object.hasOwnProperty.call(message, "fileSha256"))
+                writer.uint32(26).bytes(message.fileSha256);
+            if (message.fileLength != null && Object.hasOwnProperty.call(message, "fileLength"))
+                writer.uint32(32).uint64(message.fileLength);
+            if (message.seconds != null && Object.hasOwnProperty.call(message, "seconds"))
+                writer.uint32(40).uint32(message.seconds);
+            if (message.mediaKey != null && Object.hasOwnProperty.call(message, "mediaKey"))
+                writer.uint32(58).bytes(message.mediaKey);
+            if (message.fileEncSha256 != null && Object.hasOwnProperty.call(message, "fileEncSha256"))
+                writer.uint32(66).bytes(message.fileEncSha256);
+            if (message.directPath != null && Object.hasOwnProperty.call(message, "directPath"))
+                writer.uint32(74).string(message.directPath);
+            if (message.mediaKeyTimestamp != null && Object.hasOwnProperty.call(message, "mediaKeyTimestamp"))
+                writer.uint32(80).int64(message.mediaKeyTimestamp);
+            if (message.waveform != null && Object.hasOwnProperty.call(message, "waveform"))
+                writer.uint32(154).bytes(message.waveform);
+            return writer;
+        };
+
+        StickerAudio.decode = function decode(reader, length, error, long) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            let end, message;
+            if (length === undefined)
+                end = reader.len;
+            else {
+                end = reader.pos + length;
+                if (end > reader.len)
+                    throw RangeError("index out of range");
+                length = reader.len;
+                reader.len = end;
+            }
+            message = new $root.proto.StickerAudio();
+            while (reader.pos < end) {
+                let tag = reader.uint32();
+                if (tag === error)
+                    break;
+                switch (tag >>> 3) {
+                case 1: {
+                        message.url = reader.string();
+                        break;
+                    }
+                case 2: {
+                        message.mimetype = reader.string();
+                        break;
+                    }
+                case 3: {
+                        message.fileSha256 = reader.bytes();
+                        break;
+                    }
+                case 4: {
+                        message.fileLength = reader.uint64();
+                        break;
+                    }
+                case 5: {
+                        message.seconds = reader.uint32();
+                        break;
+                    }
+                case 7: {
+                        message.mediaKey = reader.bytes();
+                        break;
+                    }
+                case 8: {
+                        message.fileEncSha256 = reader.bytes();
+                        break;
+                    }
+                case 9: {
+                        message.directPath = reader.string();
+                        break;
+                    }
+                case 10: {
+                        message.mediaKeyTimestamp = reader.int64();
+                        break;
+                    }
+                case 19: {
+                        message.waveform = reader.bytes();
+                        break;
+                    }
+                default:
+                    reader.skipType(tag & 7, long);
+                    break;
+                }
+            }
+            if (length !== undefined) {
+                if (reader.pos !== end)
+                    throw RangeError("index out of range");
+                reader.len = length;
+            }
+            return message;
+        };
+
+        StickerAudio.fromObject = function fromObject(object, long) {
+            if (object instanceof $root.proto.StickerAudio)
+                return object;
+            if (!$util.isObject(object))
+                throw TypeError(".proto.StickerAudio: object expected");
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            let message = new $root.proto.StickerAudio();
+            if (object.url != null)
+                message.url = String(object.url);
+            if (object.mimetype != null)
+                message.mimetype = String(object.mimetype);
+            if (object.fileSha256 != null)
+                if (typeof object.fileSha256 === "string")
+                    $util.base64.decode(object.fileSha256, message.fileSha256 = $util.newBuffer($util.base64.length(object.fileSha256)), 0);
+                else if (object.fileSha256.length >= 0)
+                    message.fileSha256 = object.fileSha256;
+            if (object.fileLength != null)
+                if ($util.Long)
+                    message.fileLength = $util.Long.fromValue(object.fileLength, true);
+                else if (typeof object.fileLength === "string")
+                    message.fileLength = parseInt(object.fileLength, 10);
+                else if (typeof object.fileLength === "number")
+                    message.fileLength = object.fileLength;
+                else if (typeof object.fileLength === "object")
+                    message.fileLength = new $util.LongBits(object.fileLength.low >>> 0, object.fileLength.high >>> 0).toNumber(true);
+            if (object.seconds != null)
+                message.seconds = object.seconds >>> 0;
+            if (object.mediaKey != null)
+                if (typeof object.mediaKey === "string")
+                    $util.base64.decode(object.mediaKey, message.mediaKey = $util.newBuffer($util.base64.length(object.mediaKey)), 0);
+                else if (object.mediaKey.length >= 0)
+                    message.mediaKey = object.mediaKey;
+            if (object.fileEncSha256 != null)
+                if (typeof object.fileEncSha256 === "string")
+                    $util.base64.decode(object.fileEncSha256, message.fileEncSha256 = $util.newBuffer($util.base64.length(object.fileEncSha256)), 0);
+                else if (object.fileEncSha256.length >= 0)
+                    message.fileEncSha256 = object.fileEncSha256;
+            if (object.directPath != null)
+                message.directPath = String(object.directPath);
+            if (object.mediaKeyTimestamp != null)
+                if ($util.Long)
+                    message.mediaKeyTimestamp = $util.Long.fromValue(object.mediaKeyTimestamp, false);
+                else if (typeof object.mediaKeyTimestamp === "string")
+                    message.mediaKeyTimestamp = parseInt(object.mediaKeyTimestamp, 10);
+                else if (typeof object.mediaKeyTimestamp === "number")
+                    message.mediaKeyTimestamp = object.mediaKeyTimestamp;
+                else if (typeof object.mediaKeyTimestamp === "object")
+                    message.mediaKeyTimestamp = new $util.LongBits(object.mediaKeyTimestamp.low >>> 0, object.mediaKeyTimestamp.high >>> 0).toNumber();
+            if (object.waveform != null)
+                if (typeof object.waveform === "string")
+                    $util.base64.decode(object.waveform, message.waveform = $util.newBuffer($util.base64.length(object.waveform)), 0);
+                else if (object.waveform.length >= 0)
+                    message.waveform = object.waveform;
+            return message;
+        };
+
+        StickerAudio.toObject = function toObject(message, options, q) {
+            if (!options)
+                options = {};
+            if (q === undefined)
+                q = 0;
+            if (q > $util.recursionLimit)
+                throw Error("max depth exceeded");
+            let object = {};
+            if (message.url != null && Object.hasOwnProperty.call(message, "url")) {
+                object.url = message.url;
+                if (options.oneofs)
+                    object._url = "url";
+            }
+            if (message.mimetype != null && Object.hasOwnProperty.call(message, "mimetype")) {
+                object.mimetype = message.mimetype;
+                if (options.oneofs)
+                    object._mimetype = "mimetype";
+            }
+            if (message.fileSha256 != null && Object.hasOwnProperty.call(message, "fileSha256")) {
+                object.fileSha256 = options.bytes === String ? $util.base64.encode(message.fileSha256, 0, message.fileSha256.length) : options.bytes === Array ? Array.prototype.slice.call(message.fileSha256) : message.fileSha256;
+                if (options.oneofs)
+                    object._fileSha256 = "fileSha256";
+            }
+            if (message.fileLength != null && Object.hasOwnProperty.call(message, "fileLength")) {
+                if (typeof BigInt !== "undefined" && options.longs === BigInt)
+                    object.fileLength = typeof message.fileLength === "number" ? BigInt(message.fileLength) : $util.Long.fromBits(message.fileLength.low >>> 0, message.fileLength.high >>> 0, true).toBigInt();
+                else if (typeof message.fileLength === "number")
+                    object.fileLength = options.longs === String ? String(message.fileLength) : message.fileLength;
+                else
+                    object.fileLength = options.longs === String ? longToString(message.fileLength, true) : options.longs === Number ? longToNumber(message.fileLength, true) : message.fileLength;
+                if (options.oneofs)
+                    object._fileLength = "fileLength";
+            }
+            if (message.seconds != null && Object.hasOwnProperty.call(message, "seconds")) {
+                object.seconds = message.seconds;
+                if (options.oneofs)
+                    object._seconds = "seconds";
+            }
+            if (message.mediaKey != null && Object.hasOwnProperty.call(message, "mediaKey")) {
+                object.mediaKey = options.bytes === String ? $util.base64.encode(message.mediaKey, 0, message.mediaKey.length) : options.bytes === Array ? Array.prototype.slice.call(message.mediaKey) : message.mediaKey;
+                if (options.oneofs)
+                    object._mediaKey = "mediaKey";
+            }
+            if (message.fileEncSha256 != null && Object.hasOwnProperty.call(message, "fileEncSha256")) {
+                object.fileEncSha256 = options.bytes === String ? $util.base64.encode(message.fileEncSha256, 0, message.fileEncSha256.length) : options.bytes === Array ? Array.prototype.slice.call(message.fileEncSha256) : message.fileEncSha256;
+                if (options.oneofs)
+                    object._fileEncSha256 = "fileEncSha256";
+            }
+            if (message.directPath != null && Object.hasOwnProperty.call(message, "directPath")) {
+                object.directPath = message.directPath;
+                if (options.oneofs)
+                    object._directPath = "directPath";
+            }
+            if (message.mediaKeyTimestamp != null && Object.hasOwnProperty.call(message, "mediaKeyTimestamp")) {
+                if (typeof BigInt !== "undefined" && options.longs === BigInt)
+                    object.mediaKeyTimestamp = typeof message.mediaKeyTimestamp === "number" ? BigInt(message.mediaKeyTimestamp) : $util.Long.fromBits(message.mediaKeyTimestamp.low >>> 0, message.mediaKeyTimestamp.high >>> 0, false).toBigInt();
+                else if (typeof message.mediaKeyTimestamp === "number")
+                    object.mediaKeyTimestamp = options.longs === String ? String(message.mediaKeyTimestamp) : message.mediaKeyTimestamp;
+                else
+                    object.mediaKeyTimestamp = options.longs === String ? longToString(message.mediaKeyTimestamp) : options.longs === Number ? longToNumber(message.mediaKeyTimestamp) : message.mediaKeyTimestamp;
+                if (options.oneofs)
+                    object._mediaKeyTimestamp = "mediaKeyTimestamp";
+            }
+            if (message.waveform != null && Object.hasOwnProperty.call(message, "waveform")) {
+                object.waveform = options.bytes === String ? $util.base64.encode(message.waveform, 0, message.waveform.length) : options.bytes === Array ? Array.prototype.slice.call(message.waveform) : message.waveform;
+                if (options.oneofs)
+                    object._waveform = "waveform";
+            }
+            return object;
+        };
+
+        StickerAudio.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        StickerAudio.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.StickerAudio";
+        };
+
+        return StickerAudio;
     })();
 
     return proto;

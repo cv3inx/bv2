@@ -108,6 +108,19 @@ test('an HD child goes inside associatedChildMessage and points at its SD parent
     assert.equal(video.messageContextInfo.messageAssociation.associationType, proto.MessageAssociation.AssociationType.HD_VIDEO_DUAL_UPLOAD);
 });
 
+test('an HD child unwraps view-once and ephemeral wrappers before adding media metadata', () => {
+    const parentKey = { remoteJid: group, fromMe: true, id: 'PARENT' };
+    for (const wrapper of ['viewOnceMessage', 'ephemeralMessage']) {
+        const child = buildHdChildMessage({
+            messageContextInfo: { messageSecret: 's' },
+            [wrapper]: { message: { imageMessage: {} } }
+        }, parentKey, false);
+        const media = child.associatedChildMessage.message.imageMessage;
+        assert.equal(media.contextInfo.pairedMediaType, proto.ContextInfo.PairedMediaType.HD_IMAGE_CHILD);
+        assert.equal(child.messageContextInfo.messageAssociation.associationType, proto.MessageAssociation.AssociationType.HD_IMAGE_DUAL_UPLOAD);
+    }
+});
+
 test('toSdImage keeps bytes it cannot shrink', async () => {
     const junk = Buffer.from('not an image');
     assert.equal(await toSdImage(junk), junk);
