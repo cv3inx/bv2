@@ -1,15 +1,12 @@
-<h1 align="center">@violetix/baileys</h1>
+<h1 align="center">@cv3inx/baileys</h1>
 
 <p align="center">
    A WhatsApp Web API for Node — Baileys v7 with MessageBuilder, interactive messages, albums,
    audio stickers, group themes, scheduled messages, VoIP calls, and the protocol surface
    upstream does not expose yet.
    <br><br>
-   <a href="https://www.npmjs.com/package/@violetix/baileys">
-      <img src="https://img.shields.io/npm/v/@violetix/baileys?style=for-the-badge&logo=npm" alt="npm version" />
-   </a>
-   <a href="https://www.npmjs.com/package/@violetix/baileys">
-      <img src="https://img.shields.io/npm/dm/@violetix/baileys?style=for-the-badge&logo=npm" alt="npm downloads" />
+   <a href="https://github.com/cv3inx/bv2/pkgs/npm/baileys">
+      <img src="https://img.shields.io/badge/GitHub%20Packages-%40cv3inx%2Fbaileys-blue?style=for-the-badge&logo=github" alt="GitHub Packages" />
    </a>
    <a href="https://github.com/cv3inx/bv2">
       <img src="https://img.shields.io/github/stars/cv3inx/bv2?style=for-the-badge&logo=github" alt="GitHub stars" />
@@ -26,7 +23,20 @@
 </p>
 
 ```bash
-npm i @violetix/baileys
+npm i @cv3inx/baileys
+```
+
+GitHub Packages requires a GitHub token even for public packages. Add this to your project's
+`.npmrc`, then authenticate with a personal access token (classic) that has `read:packages`:
+
+```ini
+@cv3inx:registry=https://npm.pkg.github.com
+```
+
+```bash
+npm login --scope=@cv3inx --auth-type=legacy --registry=https://npm.pkg.github.com
+# Username: your GitHub username
+# Password: your personal access token (classic), not your GitHub password
 ```
 
 <details>
@@ -140,8 +150,8 @@ Requires **Node.js 20 or newer**. The package uses **ES modules (ESM)**.
 Save examples as `.mjs` files, or set `"type": "module"` in your application's `package.json`.
 
 ```bash
-# from npm
-npm i @violetix/baileys
+# from GitHub Packages (configure .npmrc first, see above)
+npm i @cv3inx/baileys
 
 # or straight from the repository, to track main ahead of a release
 npm i github:cv3inx/bv2
@@ -152,7 +162,7 @@ Equivalent `package.json` entries — one or the other, not both:
 ```json
 {
    "dependencies": {
-      "@violetix/baileys": "^0.3.18"
+      "@cv3inx/baileys": "^0.3.18"
    }
 }
 ```
@@ -160,7 +170,7 @@ Equivalent `package.json` entries — one or the other, not both:
 ```json
 {
    "dependencies": {
-      "@violetix/baileys": "github:cv3inx/bv2"
+      "@cv3inx/baileys": "github:cv3inx/bv2"
    }
 }
 ```
@@ -170,14 +180,14 @@ Equivalent `package.json` entries — one or the other, not both:
 ES modules:
 
 ```javascript
-import makeWASocket, { useMultiFileAuthState } from "@violetix/baileys";
+import makeWASocket, { useMultiFileAuthState } from "@cv3inx/baileys";
 ```
 
 From CommonJS, use dynamic `import()` inside an async function:
 
 ```javascript
 async function main() {
-  const { makeWASocket, useMultiFileAuthState } = await import("@violetix/baileys");
+  const { makeWASocket, useMultiFileAuthState } = await import("@cv3inx/baileys");
   // Create your socket here.
 }
 
@@ -189,7 +199,7 @@ main().catch(console.error);
 1. Install the package and the logger used by this example:
 
    ```bash
-   npm install @violetix/baileys pino
+   npm install @cv3inx/baileys pino
    ```
 
 2. Save the following code as `index.mjs`. Replace `myPhoneNumber` with your WhatsApp number, including the country code and using digits only.
@@ -201,7 +211,7 @@ import {
   DisconnectReason,
   fetchLatestWaWebVersion,
   useMultiFileAuthState,
-} from "@violetix/baileys";
+} from "@cv3inx/baileys";
 import pino from "pino";
 
 const myPhoneNumber = "6288888888888";
@@ -284,7 +294,7 @@ import {
   useMongoAuthState,
   useRedisAuthState,
   useNekoDBAuth,
-} from "@violetix/baileys";
+} from "@cv3inx/baileys";
 
 const { state, saveCreds } = await usePostgresAuthState({
   connectionString: process.env.DATABASE_URL,
@@ -309,7 +319,7 @@ Add this import and create the store **outside** `connectToWhatsApp()` in the qu
 after the `logger` declaration, so reconnects reuse the same store:
 
 ```javascript
-import { makeInMemoryStore } from "@violetix/baileys";
+import { makeInMemoryStore } from "@cv3inx/baileys";
 
 const storePath = "./store.json";
 const store = makeInMemoryStore({ logger });
@@ -538,13 +548,13 @@ sock.sendMessage(
 );
 
 // --- Send a text message with a link preview
-const urlA = "https://www.npmjs.com/package/@violetix/baileys";
+const urlA = "https://github.com/cv3inx/bv2/pkgs/npm/baileys";
 
 sock.sendMessage(jid, {
   text: urlA + " 👆🏻 Check it out!",
   linkPreview: {
     "matched-text": urlA,
-    title: "🌱 @violetix/baileys",
+    title: "🌱 @cv3inx/baileys",
     description: "Underrated Baileys Fork",
     previewType: 0, // --- Use 1 for video playback in the link preview
     jpegThumbnail: fs.readFileSync("./path/to/image.jpg"),
@@ -552,9 +562,9 @@ sock.sendMessage(jid, {
 });
 
 // --- Send a text message with a large link preview and favicon
-import { prepareWAMessageMedia } from "@violetix/baileys";
+import { prepareWAMessageMedia } from "@cv3inx/baileys";
 
-const urlB = "https://www.npmjs.com/package/@violetix/baileys#readme";
+const urlB = "https://github.com/cv3inx/bv2/pkgs/npm/baileys#readme";
 
 const { imageMessage: image } = await prepareWAMessageMedia(
   {
@@ -576,7 +586,7 @@ sock.sendMessage(jid, {
   text: urlB + " 👆🏻 Check it out!",
   linkPreview: {
     "matched-text": urlB,
-    title: "🌱 @violetix/baileys",
+    title: "🌱 @cv3inx/baileys",
     description: "Underrated Baileys Fork",
     previewType: 0,
     jpegThumbnail: fs.readFileSync("./path/to/image.jpg"),
@@ -740,7 +750,7 @@ sock.sendMessage(
 const inviteCode = groupUrl.split("chat.whatsapp.com/")[1]?.split("?")[0];
 
 const groupJid = "1201111111111@g.us";
-const groupName = "@violetix/baileys";
+const groupName = "@cv3inx/baileys";
 
 sock.sendMessage(
   jid,
@@ -769,7 +779,7 @@ sock.sendMessage(jid, {
     url: "./path/to/image.jpg",
   },
   body: "👋🏻 Check my product here!",
-  footer: "@violetix/baileys",
+  footer: "@cv3inx/baileys",
   product: {
     currencyCode: "IDR",
     description: "🛍️ Interesting product!",
@@ -777,9 +787,9 @@ sock.sendMessage(jid, {
     productId: randomUUID(),
     productImageCount: 1,
     salePriceAmount1000: 65_000_000,
-    signedUrl: "https://www.npmjs.com/package/@violetix/baileys",
+    signedUrl: "https://github.com/cv3inx/bv2/pkgs/npm/baileys",
     title: "📦 Starseed (Premium)",
-    url: "https://www.npmjs.com/package/@violetix/baileys",
+    url: "https://github.com/cv3inx/bv2/pkgs/npm/baileys",
   },
   businessOwnerJid: "0@s.whatsapp.net",
 });
@@ -999,7 +1009,7 @@ sock.sendMessage(jid, {
 > You can easily add syntax highlighting by importing `tokenizeCode` directly from Baileys.
 
 ```javascript
-import { tokenizeCode } from "@violetix/baileys";
+import { tokenizeCode } from "@cv3inx/baileys";
 
 const language = "javascript";
 const code = 'console.log("Hello, World!")';
@@ -1060,7 +1070,7 @@ sock.sendMessage(jid, {
     {
       text: "3. Modded Baileys",
       title: "Underrated Baileys Fork",
-      url: "https://www.npmjs.com/package/@violetix/baileys",
+      url: "https://github.com/cv3inx/bv2/pkgs/npm/baileys",
     },
   ],
   footerText: "---",
@@ -1333,7 +1343,7 @@ sock.sendMessage(
     ],
     name: "📦 My Sticker Pack",
     publisher: "🌟 Lia Wynn",
-    description: "@violetix/baileys",
+    description: "@cv3inx/baileys",
   },
   {
     quoted: message,
@@ -1344,7 +1354,7 @@ sock.sendMessage(
 ## 📤 Downloading Media
 
 ```javascript
-import { downloadMediaMessage } from "@violetix/baileys";
+import { downloadMediaMessage } from "@cv3inx/baileys";
 
 const media = await downloadMediaMessage(message, "buffer", {});
 ```
@@ -1373,7 +1383,7 @@ sock.sendMessage(
   jid,
   {
     text: "👆🏻 Buttons!",
-    footer: "@violetix/baileys",
+    footer: "@cv3inx/baileys",
     buttons: [
       {
         text: "👋🏻 SignUp",
@@ -1394,7 +1404,7 @@ sock.sendMessage(
       url: "./path/to/image.jpg",
     },
     caption: "👆🏻 Buttons and Native Flow!",
-    footer: "@violetix/baileys",
+    footer: "@cv3inx/baileys",
     buttons: [
       {
         text: "👋🏻 Rating",
@@ -1446,7 +1456,7 @@ sock.sendMessage(
   jid,
   {
     text: "📋 List!",
-    footer: "@violetix/baileys",
+    footer: "@cv3inx/baileys",
     buttonText: "📋 Select",
     title: "👋🏻 Hello",
     sections: [
@@ -1489,12 +1499,12 @@ sock.sendMessage(
       url: "./path/to/image.jpg",
     },
     caption: "🗄️️ Interactive!",
-    footer: "@violetix/baileys",
+    footer: "@cv3inx/baileys",
     optionText: "👉🏻 Select Options", // --- Optional, wrap all native flow into a single list
     optionTitle: "📄 Select Options", // --- Optional
     offerText: "🏷️ Newest Coupon!", // --- Optional, add an offer into message
-    offerCode: "@violetix/baileys", // --- Optional
-    offerUrl: "https://www.npmjs.com/package/@violetix/baileys", // --- Optional
+    offerCode: "@cv3inx/baileys", // --- Optional
+    offerUrl: "https://github.com/cv3inx/bv2/pkgs/npm/baileys", // --- Optional
     offerExpiration: Date.now() + 3_600_000, // --- Optional
     nativeFlow: [
       {
@@ -1508,11 +1518,11 @@ sock.sendMessage(
       },
       {
         text: "📋 Copy",
-        copy: "@violetix/baileys",
+        copy: "@cv3inx/baileys",
       },
       {
         text: "🌐 Source",
-        url: "https://www.npmjs.com/package/@violetix/baileys",
+        url: "https://github.com/cv3inx/bv2/pkgs/npm/baileys",
         useWebview: true, // --- Optional
       },
       {
@@ -1557,7 +1567,7 @@ sock.sendMessage(
   jid,
   {
     text: "🗂️ Interactive with Carousel!",
-    footer: "@violetix/baileys",
+    footer: "@cv3inx/baileys",
     cards: [
       {
         image: {
@@ -1568,7 +1578,7 @@ sock.sendMessage(
         nativeFlow: [
           {
             text: "🌐 Source",
-            url: "https://www.npmjs.com/package/@violetix/baileys",
+            url: "https://github.com/cv3inx/bv2/pkgs/npm/baileys",
             useWebview: true,
           },
         ],
@@ -1580,13 +1590,13 @@ sock.sendMessage(
         caption: "🖼️ Image 2",
         footer: "🏷️ Pinterest",
         offerText: "🏷️ New Coupon!",
-        offerCode: "@violetix/baileys",
-        offerUrl: "https://www.npmjs.com/package/@violetix/baileys",
+        offerCode: "@cv3inx/baileys",
+        offerUrl: "https://github.com/cv3inx/bv2/pkgs/npm/baileys",
         offerExpiration: Date.now() + 3_600_000,
         nativeFlow: [
           {
             text: "🌐 Source",
-            url: "https://www.npmjs.com/package/@violetix/baileys",
+            url: "https://github.com/cv3inx/bv2/pkgs/npm/baileys",
           },
         ],
       },
@@ -1599,8 +1609,8 @@ sock.sendMessage(
         optionText: "👉🏻 Select Options",
         optionTitle: "👉🏻 Select Options",
         offerText: "🏷️ New Coupon!",
-        offerCode: "@violetix/baileys",
-        offerUrl: "https://www.npmjs.com/package/@violetix/baileys",
+        offerCode: "@cv3inx/baileys",
+        offerUrl: "https://github.com/cv3inx/bv2/pkgs/npm/baileys",
         offerExpiration: Date.now() + 3_600_000,
         nativeFlow: [
           {
@@ -1610,7 +1620,7 @@ sock.sendMessage(
           },
           {
             text: "🌐 Source",
-            url: "https://www.npmjs.com/package/@violetix/baileys",
+            url: "https://github.com/cv3inx/bv2/pkgs/npm/baileys",
           },
         ],
       },
@@ -1659,7 +1669,7 @@ sock.sendMessage(
       url: "./path/to/image.jpg",
     },
     caption: "🫙 Template!",
-    footer: "@violetix/baileys",
+    footer: "@cv3inx/baileys",
     templateButtons: [
       {
         text: "👉?? Tap Here",
@@ -1667,7 +1677,7 @@ sock.sendMessage(
       },
       {
         text: "🌐 Source",
-        url: "https://www.npmjs.com/package/@violetix/baileys",
+        url: "https://github.com/cv3inx/bv2/pkgs/npm/baileys",
       },
       {
         text: "📞 Call",
@@ -1685,7 +1695,7 @@ sock.sendMessage(
 MessageBuilder v4.7 ships inside the package. `MB` (also exported as `MessageBuilder`) carries every builder class plus all section/item factories, enums, native-flow checks, and signature helpers, so one import is enough:
 
 ```javascript
-import { MB } from "@violetix/baileys";
+import { MB } from "@cv3inx/baileys";
 
 await new MB.Button(sock)
   .setTitle("Menu")
@@ -1712,14 +1722,14 @@ Every `MB` member is the same function as its named export, and the builder clas
 import {
   Button, ButtonV2, Carousel, AIRich, Toolkit,
   MessageBuilder, MB, MESSAGE_BUILDER_VERSION,
-} from "@violetix/baileys";
+} from "@cv3inx/baileys";
 ```
 
 ### 🖥️ HTML Mini Apps
 `sendHtmlApp` wraps HTML in the AI Rich HTML primitive and sends it as an interactive card:
 
 ```javascript
-import { checkHtmlApp, sendHtmlApp } from "@violetix/baileys";
+import { checkHtmlApp, sendHtmlApp } from "@cv3inx/baileys";
 
 checkHtmlApp(html, { height: 420 });
 await sendHtmlApp(sock, jid, "<h1>Hello</h1>", {
@@ -1865,7 +1875,7 @@ sock.sendMessage(
       body: "❓ I dont know",
       thumbnail: fs.readFileSync("./path/to/image.jpg"), // --- Must in buffer format
       largeThumbnail: false, // --- Or true for bigger thumbnail
-      url: "https://www.npmjs.com/package/@violetix/baileys", // --- Optional, used for WhatsApp internal thumbnail caching and direct URL
+      url: "https://github.com/cv3inx/bv2/pkgs/npm/baileys", // --- Optional, used for WhatsApp internal thumbnail caching and direct URL
     },
   },
   {
@@ -1913,7 +1923,7 @@ sock.sendMessage(
       text: "📃 Built manually from scratch using the raw WhatsApp proto structure",
       contextInfo: {
         externalAdReply: {
-          title: "@violetix/baileys",
+          title: "@cv3inx/baileys",
           thumbnail: fs.readFileSync("./path/to/image.jpg"),
           sourceApp: "whatsapp",
           showAdAttribution: true,
@@ -2031,7 +2041,7 @@ await sock.sendMessage(jid, {
 Image and video statuses can carry tappable stickers: location, channel, link, music, or an embedded message. Positions are fractions of the media, not pixels:
 
 ```javascript
-import { locationSticker, linkSticker, StatusLinkType } from "@violetix/baileys";
+import { locationSticker, linkSticker, StatusLinkType } from "@cv3inx/baileys";
 
 await sock.sendMessage("status@broadcast", {
   image: { url: "./trip.jpg" },
@@ -2069,7 +2079,7 @@ Use `statusStickers`, not `stickers` (that key builds sticker packs). Only image
 `socialPreview` adds link-preview social fields to a text message:
 
 ```javascript
-import { SocialMediaPostType } from "@violetix/baileys";
+import { SocialMediaPostType } from "@cv3inx/baileys";
 
 await sock.sendMessage(jid, {
   text: "https://example.com/reel",
@@ -2115,7 +2125,7 @@ await sock.setThemeGroup(groupJid, { reset: true });
 `ExtracViewOnceMessageTYPE` returns the media of a view-once message as a buffer. It checks its own snapshot cache first, then the stores you give it, then the `quotedMessage` of a reply. When a `directPath` is stale it refreshes it through `updateMediaMessage`.
 
 ```javascript
-import { ExtracViewOnceMessageTYPE } from "@violetix/baileys";
+import { ExtracViewOnceMessageTYPE } from "@cv3inx/baileys";
 
 const rvo = new ExtracViewOnceMessageTYPE({ client: sock, stores: [store] });
 rvo.bind(sock); // snapshots incoming view-once messages from messages.upsert/update
@@ -2145,7 +2155,7 @@ Labels are cut to `MEMBER_LABEL_MAX_LENGTH` (30) characters. Empty input sends t
 `reportSpam` sends an IQ in the `spam` namespace. Pick a flow from `SPAM_FLOWS` to tell the server which UI path started it.
 
 ```javascript
-import { SPAM_FLOWS } from "@violetix/baileys";
+import { SPAM_FLOWS } from "@cv3inx/baileys";
 
 await sock.reportSpam(jid);
 await sock.reportSpam(jid, { flow: SPAM_FLOWS.MessageMenu, isKnownChat: true });
@@ -2207,7 +2217,7 @@ import {
   buildUnscheduleProtocolMessage,
   isScheduledTimeValid,
   SCHEDULED_MSG_WINDOW,
-} from "@violetix/baileys";
+} from "@cv3inx/baileys";
 
 const at = Math.floor(Date.now() / 1000) + 3600;
 if (!isScheduledTimeValid(at)) throw new Error("outside the allowed window");
@@ -2248,7 +2258,7 @@ await sock.relayMessage(jid, buildUnscheduleProtocolMessage(scheduledKey), { mes
 `bindVoiceRecognition` listens for voice notes, transcribes them, and emits `voice.transcription` plus `voice.command` when a wake phrase matches or the note quotes your own message:
 
 ```javascript
-import { bindVoiceRecognition } from "@violetix/baileys";
+import { bindVoiceRecognition } from "@cv3inx/baileys";
 
 const unbind = bindVoiceRecognition(sock, {
   getMessage, // --- used to resolve quoted messages
@@ -2384,7 +2394,7 @@ console.log("🔗 Pairing code", ":", customPairingCode);
 > Automatically use available image processing library: `sharp`, `@napi-rs/image`, or `jimp`
 
 ```javascript
-import { getImageProcessingLibrary } from "@violetix/baileys";
+import { getImageProcessingLibrary } from "@cv3inx/baileys";
 import { readFile } from "fs/promises";
 
 const lib = await getImageProcessingLibrary();
@@ -2437,7 +2447,7 @@ Each `connection.update` event with `connection: "open"`, including reconnects, 
 
 ```javascript
 // --- Create a new one
-sock.newsletterCreate("@violetix/baileys", "📣 Fresh updates weekly");
+sock.newsletterCreate("@cv3inx/baileys", "📣 Fresh updates weekly");
 
 // --- Get info
 const metadata = sock.newsletterMetadata("1231111111111@newsletter");
@@ -2471,11 +2481,11 @@ sock.newsletterChangeOwner(
 
 // --- Update newsletter
 sock.newsletterUpdate("1231111111111@newsletter", {
-  name: "@violetix/baileys",
+  name: "@cv3inx/baileys",
 });
 
 // --- Change name
-sock.newsletterUpdateName("1231111111111@newsletter", "📦 @violetix/baileys");
+sock.newsletterUpdateName("1231111111111@newsletter", "📦 @cv3inx/baileys");
 
 // --- Change description
 sock.newsletterUpdateDescription(
@@ -2542,7 +2552,7 @@ await sock.revokeNewsletterStatus(
 
 ```javascript
 // --- Create a new one and add participants using their JIDs
-const group = sock.groupCreate("@violetix/baileys", [
+const group = sock.groupCreate("@cv3inx/baileys", [
   "628123456789@s.whatsapp.net",
 ]);
 console.dir(group, { depth: null });
@@ -2584,7 +2594,7 @@ sock.groupRequestParticipantsUpdate(
 );
 
 // --- Change name
-sock.groupUpdateSubject(jid, "📦 @violetix/baileys");
+sock.groupUpdateSubject(jid, "📦 @cv3inx/baileys");
 
 // --- Change description
 sock.groupUpdateDescription(jid, "Updated description");
@@ -2663,7 +2673,7 @@ const groupInviteInfo = await sock.groupGetInviteInfo("ABC123456789");
 console.log("👥 Got group info from invite code", ":", group);
 
 // --- Update bot member label
-sock.updateMemberLabel(jid, "@violetix/baileys");
+sock.updateMemberLabel(jid, "@cv3inx/baileys");
 ```
 
 ### 👥 Community Management
@@ -2671,7 +2681,7 @@ sock.updateMemberLabel(jid, "@violetix/baileys");
 ```javascript
 // --- Create a new one and add description
 const community = await sock.communityCreate(
-  "@violetix/baileys",
+  "@cv3inx/baileys",
   "📣 Fresh updates weekly",
 );
 console.dir(community, { depth: null });
@@ -2714,7 +2724,7 @@ sock.communityRequestParticipantsUpdate(
 );
 
 // --- Change name
-sock.communityUpdateSubject(jid, "📦 @violetix/baileys");
+sock.communityUpdateSubject(jid, "📦 @cv3inx/baileys");
 
 // --- Change description
 sock.communityUpdateDescription(jid, "Updated description");
@@ -2888,7 +2898,7 @@ console.dir(order, { depth: null });
 await sock.updateBusinessProfile({
   address: "Jakarta, Indonesia",
   description: "🛒 Official Starseed Store",
-  websites: ["https://www.npmjs.com/package/@violetix/baileys"],
+  websites: ["https://github.com/cv3inx/bv2/pkgs/npm/baileys"],
   email: "more-more@gmail.com",
   hours: {
     timezone: "Asia/Jakarta",
@@ -3102,7 +3112,7 @@ await sock.deleteUsername();
 
 USync fetches user data in bulk. Chain the protocols you need onto a single query.
 ```javascript
-import { USyncQuery, USyncUser } from "@violetix/baileys";
+import { USyncQuery, USyncUser } from "@cv3inx/baileys";
 
 // --- Business profile, profile picture, and About text in one round trip
 const query = new USyncQuery()
@@ -3368,7 +3378,7 @@ sock.CLIENT_PERSIST_GQL_IDS;
 Declarative widgets sent as `interactiveMessage.bloksWidget`. Every builder method registers a component and returns its id, so a tree is written bottom-up.
 
 ```javascript
-import { A2UI } from "@violetix/baileys";
+import { A2UI } from "@cv3inx/baileys";
 
 const ui = new A2UI();
 const title = ui.text("Halo!", { variant: "h1" });
@@ -3469,7 +3479,7 @@ A predicate receives the already-parsed stanza: `{ kind, remoteJid, fromMe, id, 
 Detects payloads that force-close WhatsApp clients, deletes them, and optionally blocks the sender.
 
 ```javascript
-import { createAnchorGuard, detectBug } from "@violetix/baileys";
+import { createAnchorGuard, detectBug } from "@cv3inx/baileys";
 
 const guard = createAnchorGuard(sock, {
   blockOnBug: true,
@@ -3640,9 +3650,15 @@ a TypeScript consumer, and runs the offline regression suite. Tests do not conne
 to WhatsApp. `npm publish` runs the same checks through `prepublishOnly`; the CI
 workflow also runs them on Node.js 20 and 24.
 
+Releases are published to **GitHub Packages** (not npmjs) by pushing a `v*` tag or
+running the `publish` workflow manually. The workflow uses `GITHUB_TOKEN`; no npm
+token secret is needed. GitHub Packages names the package after the repository owner,
+so the published name is `@cv3inx/baileys`. A newly published package may default to
+private; change its visibility to public once from the package settings if needed.
+
 ## 📦 Fork Base
 
-`@violetix/baileys` is a fork of [`@itsliaaa/baileys`](https://github.com/itsliaaa/baileys) by [Lia Wynn](https://github.com/itsliaaa), which is itself based on [Baileys (GitHub)](https://github.com/WhiskeySockets/Baileys). The credits section below is kept in full, as its own notice and the MIT licence both require.
+`@cv3inx/baileys` is a fork of [`@itsliaaa/baileys`](https://github.com/itsliaaa/baileys) by [Lia Wynn](https://github.com/itsliaaa), which is itself based on [Baileys (GitHub)](https://github.com/WhiskeySockets/Baileys). The credits section below is kept in full, as its own notice and the MIT licence both require.
 
 ## 📣 Credits
 

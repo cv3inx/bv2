@@ -1,5 +1,5 @@
 {
-  "name": "@violetix/baileys",
+  "name": "@cv3inx/baileys",
   "version": "0.7.1",
   "description": "Enhanced Baileys v7 with fixes for newsletter media uploads, plus support for interactive messages, albums, and additional message types.",
   "main": "lib/index.js",
@@ -47,7 +47,7 @@
   ],
   "license": "MIT",
   "publishConfig": {
-    "access": "public"
+    "registry": "https://npm.pkg.github.com"
   },
   "dependencies": {
     "@adiwajshing/keyed-db": "git+https://github.com/cv3inx/keyed-db.git",
