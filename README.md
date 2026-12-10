@@ -162,7 +162,7 @@ Equivalent `package.json` entries — one or the other, not both:
 ```json
 {
    "dependencies": {
-      "@cv3inx/baileys": "^0.3.18"
+      "@cv3inx/baileys": "^8.0.0"
    }
 }
 ```
