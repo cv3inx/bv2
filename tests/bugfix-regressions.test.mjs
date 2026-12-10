@@ -364,3 +364,12 @@ test('prepareRichResponseMessage prioritizes latex submessages over plain text',
     assert.equal(sub.messageType, RichSubMessageType.LATEX);
     assert.equal(sub.latexMetadata.text, 'E = mc^2');
 });
+
+test('pairing reconnect re-registers the pending code instead of logging in', () => {
+    const source = readFileSync(new URL('../lib/Socket/socket.js', import.meta.url), 'utf8');
+    assert.match(source, /const pendingPairingCode = !creds\.registered && Boolean\(creds\.me && creds\.pairingCode\)/);
+    assert.match(source, /if \(!creds\.me \|\| pendingPairingCode\)/);
+    assert.match(source, /generatePairingKey\(pairingCode\)/);
+    assert.match(source, /authState\.creds\.me = previous\.me/);
+    assert.match(source, /authState\.creds\.pairingCode = previous\.pairingCode/);
+});
