@@ -670,10 +670,34 @@ declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig)
         shouldIncludeDeviceIdentity: boolean;
     }>;
     getUSyncDevices: (jids: any, useCache: any, ignoreZeroDevices: any) => Promise<any[]>;
-    updateMemberLabel: (jid: any, memberLabel: any, options?: any) => Promise<{ jid: any; label: string; messageId: any }>;
-    removeMemberLabel: (jid: any, options?: any) => Promise<{ jid: any; label: string; messageId: any }>;
+    updateMemberLabel: (jid: string, memberLabel?: string | null, options?: {
+        additionalNodes?: any[];
+        showAdminBadge?: boolean;
+    }) => Promise<{
+        jid: string;
+        label: string;
+        showAdminBadge: boolean | null;
+        messageId: string;
+    }>;
+    removeMemberLabel: (jid: string, options?: {
+        additionalNodes?: any[];
+        showAdminBadge?: boolean;
+    }) => Promise<{
+        jid: string;
+        label: string;
+        showAdminBadge: boolean | null;
+        messageId: string;
+    }>;
     resetGroupSenderKey: (jid: string) => Promise<{ jid: string; cleared: number; devices: string[] }>;
-    label: (jid: any, memberLabel: any, options?: any) => Promise<{ jid: any; label: string; messageId: any }>;
+    label: (jid: string, memberLabel?: string | null, options?: {
+        additionalNodes?: any[];
+        showAdminBadge?: boolean;
+    }) => Promise<{
+        jid: string;
+        label: string;
+        showAdminBadge: boolean | null;
+        messageId: string;
+    }>;
     outboundResendCache: { get(key: any): any; set(key: any, value: any): any; del(key: any): any };
     sendHD: (jid: string, content: {
         image?: any;

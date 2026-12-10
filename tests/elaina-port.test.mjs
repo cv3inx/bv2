@@ -41,8 +41,15 @@ test('member labels are group only, truncated, and empty means delete', () => {
     assert.equal(label.node.attrs.tag_reason, 'user_update');
     assert.equal(buildMemberLabelMessage(group, '').node.attrs.tag_reason, 'user_delete');
     assert.throws(() => buildMemberLabelMessage('123@s.whatsapp.net', 'x'), /must be a group jid/);
-    assert.throws(() => buildMemberLabelMessage(group), /use removeMemberLabel/);
+    assert.equal(buildMemberLabelMessage(group).node.attrs.tag_reason, 'user_delete');
     assert.equal(buildMemberLabelMessage(group, '😀'.repeat(40)).label, '😀'.repeat(30));
+    const badged = buildMemberLabelMessage(group, 'Admin', { showAdminBadge: true });
+    assert.equal(badged.showAdminBadge, true);
+    assert.equal(badged.content.protocolMessage.memberLabel.showAdminBadge, true);
+    const unbadged = buildMemberLabelMessage(group, 'Admin', { showAdminBadge: false });
+    assert.equal(unbadged.showAdminBadge, false);
+    assert.equal(unbadged.content.protocolMessage.memberLabel.showAdminBadge, false);
+    assert.equal(buildMemberLabelMessage(group, 'Admin').content.protocolMessage.memberLabel.showAdminBadge, undefined);
 });
 
 test('newsletter meta is read from the stanza child', () => {

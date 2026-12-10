@@ -2,8 +2,9 @@ export function buildHdChildMessage(message: any, parentKey: any, isVideo: boole
     messageContextInfo: any;
     associatedChildMessage: { message: any };
 };
-export function buildMemberLabelMessage(jid: string, memberLabel: string): {
+export function buildMemberLabelMessage(jid: string, memberLabel?: string | null, options?: { showAdminBadge?: boolean }): {
     label: string;
+    showAdminBadge?: boolean;
     content: any;
     node: {
         tag: string;
@@ -59,25 +60,31 @@ export function makeMessagesSocket(config: any): {
     }>;
     getUSyncDevices: (jids: any, useCache: any, ignoreZeroDevices: any) => Promise<any[]>;
     messageRetryManager: MessageRetryManager | null;
-    updateMemberLabel: (jid: string, memberLabel: string, options?: {
+    updateMemberLabel: (jid: string, memberLabel?: string | null, options?: {
         additionalNodes?: any[];
+        showAdminBadge?: boolean;
     }) => Promise<{
         jid: string;
         label: string;
+        showAdminBadge: boolean | null;
         messageId: string;
     }>;
     removeMemberLabel: (jid: string, options?: {
         additionalNodes?: any[];
+        showAdminBadge?: boolean;
     }) => Promise<{
         jid: string;
         label: string;
+        showAdminBadge: boolean | null;
         messageId: string;
     }>;
-    label: (jid: string, memberLabel: string, options?: {
+    label: (jid: string, memberLabel?: string | null, options?: {
         additionalNodes?: any[];
+        showAdminBadge?: boolean;
     }) => Promise<{
         jid: string;
         label: string;
+        showAdminBadge: boolean | null;
         messageId: string;
     }>;
     resetGroupSenderKey: (jid: string) => Promise<{ jid: string; cleared: number; devices: string[] }>;

@@ -40,6 +40,7 @@ test('member-tag removal emits an empty label update', async () => {
     assert.deepEqual(updates[0], {
         groupId: '123@g.us',
         label: '',
+        showAdminBadge: null,
         participant: '456:1@lid',
         participantAlt: '456@s.whatsapp.net',
         messageTimestamp: 1700
