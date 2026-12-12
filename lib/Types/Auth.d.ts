@@ -42,6 +42,7 @@ export interface SignalDataTypeMap {
     'app-state-sync-version': { version: number; hash: Uint8Array; indexValueMap: Record<string, { valueMac: Uint8Array }> };
     'identity-key': Uint8Array;
     'lid-mapping': string;
+    'username-mapping': string;
     'device-list': string[];
     tctoken: { token?: Uint8Array; timestamp?: number | string; senderTimestamp?: number };
     'message-secret': MessageSecretRecord;

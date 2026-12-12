@@ -752,6 +752,7 @@ declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig)
         mute_state: any;
     }>;
     newsletterUpdate: (jid: any, updates: any) => Promise<any>;
+    newsletterUpdateAdminProfileSetting: (jid: string, enabled: boolean) => Promise<{ id: string; state: any }>;
     newsletterSubscribers: (jid: any) => Promise<any>;
     newsletterSubscribed: () => Promise<any>;
     newsletterMetadata: (type: any, key: any) => Promise<any>;
@@ -1358,6 +1359,8 @@ declare function makeWASocket(config: import('../Types/Socket.js').SocketConfig)
         suggestionsEligible?: boolean;
     }>;
     getUsernames: (...jids: any[]) => Promise<{ jid: any; username: string }[]>;
+    getLIDForUsername: (username: string) => Promise<string | null>;
+    getUsernameForLID: (lid: string) => Promise<string | null>;
     cancelPairingCode: () => boolean;
     setUsername: (username: string, options?: {
         source?: string;

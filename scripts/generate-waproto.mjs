@@ -63,6 +63,22 @@ message Reportable {
  * fields are inserted by message name so a wholesale schema replacement never drops types.
  */
 const WEB_FIELD_ADDITIONS = {
+    BotMetadata: [
+        'optional BotResponsePartMetadata responsePartMetadata = 46;'
+    ],
+    CompanionEphemeralIdentity: [
+        'optional uint32 offeredSuite = 4;'
+    ],
+    PrimaryEphemeralIdentity: [
+        'optional uint32 selectedSuite = 3;',
+        'optional bool handoffSkip = 4;'
+    ],
+    ProloguePayload: [
+        'optional bytes shortcakeMessage1 = 3;'
+    ],
+    RequestWelcomeMessageMetadata: [
+        'optional uint32 activationVariant = 4;'
+    ],
     GroupRootKey: [
         'optional int64 createdTimestampMs = 4;',
         'optional int32 keySource = 5;'
@@ -77,6 +93,9 @@ const WEB_FIELD_ADDITIONS = {
     Message: [
         'optional FutureProofMessage newsletterAdminProfileMessageV2 = 117;',
         'optional FutureProofMessage audioStickerPackMessage = 142;'
+    ],
+    SyncActionValue: [
+        'optional TeeClusterAssignmentAction teeClusterAssignmentAction = 103;'
     ],
     Call: [
         'optional ReasonForCalling reasonForCalling = 13;',
@@ -102,6 +121,16 @@ const WEB_FIELD_ADDITIONS = {
 
 const WEB_TYPE_ADDITIONS = `
 // ---- newer WA Web types, see scripts/generate-waproto.mjs ----
+message BotResponsePartMetadata {
+    optional bool morePartsExpected = 1;
+}
+
+message TeeClusterAssignmentAction {
+    optional bytes clusterId = 1;
+    optional bytes membershipPublicKey = 2;
+    optional string tier = 3;
+}
+
 message StickerAudio {
     optional string url = 1;
     optional string mimetype = 2;
@@ -199,6 +228,8 @@ for (const [messageName, fields] of Object.entries(WEB_FIELD_ADDITIONS)) {
     proto = addMessageFields(proto, messageName, fields);
 }
 // Elaina's Web bundle uses the same field 33 name as bv2's builder. Keep one spelling.
+// SyncActionValue.TeeClusterAssignmentAction is nested by pbjs below.
+
 proto = proto.replace(/faviconMmsMetadata/g, 'faviconMMSMetadata');
 proto = proto.concat(FORK_LOCAL_MESSAGES, WEB_TYPE_ADDITIONS);
 

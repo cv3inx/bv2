@@ -42,6 +42,10 @@ export function makeNewsletterSocket(config: any): {
         mute_state: any;
     }>;
     newsletterUpdate: (jid: any, updates: any) => Promise<any>;
+    newsletterUpdateAdminProfileSetting: (jid: string, enabled: boolean) => Promise<{
+        id: string;
+        state: any;
+    }>;
     newsletterSubscribers: (jid: string, options?: {
         count?: number;
     }) => Promise<{
@@ -55,6 +59,7 @@ export function makeNewsletterSocket(config: any): {
     newsletterSubscribed: (options?: {
         fetchStatusMetadata?: boolean;
         fetchWamoSub?: boolean;
+        viewRole?: string;
     }) => Promise<any>;
     newsletterMetadata: (type: 'invite' | 'jid', key: string, options?: {
         fetchCreationTime?: boolean;
@@ -63,6 +68,7 @@ export function makeNewsletterSocket(config: any): {
         fetchPinnedMessages?: boolean;
         fetchStatusMetadata?: boolean;
         fetchWamoSub?: boolean;
+        viewRole?: string;
     }) => Promise<any>;
     newsletterFollow: (jid: any) => Promise<any>;
     newsletterUnfollow: (jid: any) => Promise<any>;

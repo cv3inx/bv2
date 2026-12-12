@@ -72,8 +72,8 @@ test('stock wallpaper IDs are available through theme without media upload', asy
     const catalog = getChatThemeExamples();
     const wallpapers = Object.entries(catalog.themes).filter(([, id]) => /^wallpaper(?:-|_)/.test(id));
     const ids = wallpapers.map(([, id]) => id);
-    assert.equal(ids.length, 86);
-    assert.equal(new Set(ids).size, 86);
+    assert.equal(ids.length, 88);
+    assert.equal(new Set(ids).size, 88);
     for (const [alias, id] of wallpapers) {
         assert.equal(alias, id.endsWith('_001') ? id.slice(0, -4) : id);
         const message = await prepareChatThemeMessage({
@@ -110,11 +110,13 @@ test('chat theme rejects ambiguous or invalid input', async () => {
 test('theme and bubble catalogs contain every WA Web scheme', () => {
     const catalog = getChatThemeExamples();
     assert.equal(Object.keys(CHAT_THEME_PRESETS).length, 49);
-    assert.equal(Object.keys(catalog.themes).length, 135);
+    assert.equal(Object.keys(catalog.themes).length, 137);
     assert.equal(CHAT_BUBBLE_PRESETS, CHAT_THEME_PRESETS);
     assert.equal(catalog.themes.pink, 'Pink');
     assert.equal(catalog.themes.wallpaper_bloom, 'wallpaper_bloom_001');
     assert.equal(catalog.themes.wallpaper_lion_HP, 'wallpaper_lion_HP_001');
+    assert.equal(catalog.themes.wallpaper_happy_new_year_2027, 'wallpaper_happy_new_year_2027_001');
+    assert.equal(catalog.themes.wallpaper_midnight_2027, 'wallpaper_midnight_2027_001');
     assert.equal(catalog.themes['wallpaper-00001'], 'wallpaper-00001');
     assert.equal(catalog.themes.wallpaper_bloom_001, undefined);
     assert.equal(catalog.bubbles['royal-blue-tonal'], 'Royal-Blue@Tonal');
@@ -124,19 +126,19 @@ test('theme and bubble catalogs contain every WA Web scheme', () => {
     assert.equal(catalog.animatedWallpapers['lava-lamp'], 'lavaLamp');
 });
 
-test('chat wallpaper uploads use the Chat Wallpaper HKDF info and wallpaper path', async () => {
+test('chat wallpaper uploads use the WhatsApp Chat Wallpaper HKDF info and wallpaper path', async () => {
     const plaintext = Buffer.from('wallpaper-pixels');
-    const uploaded = await encryptedStream(plaintext, 'chat-wallpaper', {}, 'Chat Wallpaper');
+    const uploaded = await encryptedStream(plaintext, 'chat-wallpaper', {}, 'WhatsApp Chat Wallpaper Keys');
     try {
         const bytes = await fs.readFile(uploaded.encFilePath);
-        const keys = await getMediaKeys(uploaded.mediaKey, 'chat-wallpaper', 'Chat Wallpaper');
+        const keys = await getMediaKeys(uploaded.mediaKey, 'chat-wallpaper', 'WhatsApp Chat Wallpaper Keys');
         const decipher = createDecipheriv('aes-256-cbc', keys.cipherKey, keys.iv);
         const decrypted = Buffer.concat([decipher.update(bytes.subarray(0, bytes.length - 10)), decipher.final()]);
         assert.deepEqual(decrypted, plaintext);
         assert.equal(MEDIA_PATH_MAP['chat-wallpaper'], '/mms/chat-wallpaper-image');
-        // WA wraps mapped types as `WhatsApp <name> Keys`; wallpapers use the bare info, so no mapping entry.
-        assert.equal(MEDIA_HKDF_KEY_MAPPING['chat-wallpaper'], undefined);
-        assert.notDeepEqual(await getMediaKeys(uploaded.mediaKey, 'chat-wallpaper'), keys);
+        // WA wraps the mapped wallpaper type as `WhatsApp Chat Wallpaper Keys`.
+        assert.equal(MEDIA_HKDF_KEY_MAPPING['chat-wallpaper'], 'Chat Wallpaper');
+        assert.deepEqual(await getMediaKeys(uploaded.mediaKey, 'chat-wallpaper'), keys);
     }
     finally {
         await fs.rm(uploaded.encFilePath, { force: true });

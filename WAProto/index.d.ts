@@ -1798,6 +1798,7 @@ export namespace proto {
                 public static getTypeUrl(typeUrlPrefix?: string): string;
     }
         interface IBotMetadata {
+                responsePartMetadata?: (proto.IBotResponsePartMetadata|null);
                 personaId?: (string|null);
                 pluginMetadata?: (proto.IBotPluginMetadata|null);
                 suggestedPromptMetadata?: (proto.IBotSuggestedPromptMetadata|null);
@@ -1846,6 +1847,7 @@ export namespace proto {
     }
         class BotMetadata implements IBotMetadata {
                 constructor(properties?: proto.IBotMetadata);
+                public responsePartMetadata?: (proto.IBotResponsePartMetadata|null);
                 public personaId?: (string|null);
                 public pluginMetadata?: (proto.IBotPluginMetadata|null);
                 public suggestedPromptMetadata?: (proto.IBotSuggestedPromptMetadata|null);
@@ -3488,12 +3490,14 @@ export namespace proto {
                 public static getTypeUrl(typeUrlPrefix?: string): string;
     }
         interface ICompanionEphemeralIdentity {
+                offeredSuite?: (number|null);
                 publicKey?: (Uint8Array|null);
                 deviceType?: (proto.DeviceProps.PlatformType|null);
                 ref?: (string|null);
     }
         class CompanionEphemeralIdentity implements ICompanionEphemeralIdentity {
                 constructor(properties?: proto.ICompanionEphemeralIdentity);
+                public offeredSuite?: (number|null);
                 public publicKey?: (Uint8Array|null);
                 public deviceType?: (proto.DeviceProps.PlatformType|null);
                 public ref?: (string|null);
@@ -11158,12 +11162,14 @@ export namespace proto {
                         public static getTypeUrl(typeUrlPrefix?: string): string;
         }
                 interface IRequestWelcomeMessageMetadata {
+                        activationVariant?: (number|null);
                         localChatState?: (proto.Message.RequestWelcomeMessageMetadata.LocalChatState|null);
                         welcomeTrigger?: (proto.Message.RequestWelcomeMessageMetadata.WelcomeTrigger|null);
                         botAgentMetadata?: (proto.IBotAgentMetadata|null);
         }
                 class RequestWelcomeMessageMetadata implements IRequestWelcomeMessageMetadata {
                         constructor(properties?: proto.Message.IRequestWelcomeMessageMetadata);
+                        public activationVariant?: (number|null);
                         public localChatState?: (proto.Message.RequestWelcomeMessageMetadata.LocalChatState|null);
                         public welcomeTrigger?: (proto.Message.RequestWelcomeMessageMetadata.WelcomeTrigger|null);
                         public botAgentMetadata?: (proto.IBotAgentMetadata|null);
@@ -13622,11 +13628,15 @@ export namespace proto {
                 public static getTypeUrl(typeUrlPrefix?: string): string;
     }
         interface IPrimaryEphemeralIdentity {
+                selectedSuite?: (number|null);
+                handoffSkip?: (boolean|null);
                 publicKey?: (Uint8Array|null);
                 nonce?: (Uint8Array|null);
     }
         class PrimaryEphemeralIdentity implements IPrimaryEphemeralIdentity {
                 constructor(properties?: proto.IPrimaryEphemeralIdentity);
+                public selectedSuite?: (number|null);
+                public handoffSkip?: (boolean|null);
                 public publicKey?: (Uint8Array|null);
                 public nonce?: (Uint8Array|null);
                 public static create(properties?: proto.IPrimaryEphemeralIdentity): proto.PrimaryEphemeralIdentity;
@@ -13679,11 +13689,13 @@ export namespace proto {
         }
     }
         interface IProloguePayload {
+                shortcakeMessage1?: (Uint8Array|null);
                 companionEphemeralIdentity?: (Uint8Array|null);
                 commitment?: (proto.ICompanionCommitment|null);
     }
         class ProloguePayload implements IProloguePayload {
                 constructor(properties?: proto.IProloguePayload);
+                public shortcakeMessage1?: (Uint8Array|null);
                 public companionEphemeralIdentity?: (Uint8Array|null);
                 public commitment?: (proto.ICompanionCommitment|null);
                 public static create(properties?: proto.IProloguePayload): proto.ProloguePayload;
@@ -14771,6 +14783,7 @@ export namespace proto {
                 public static getTypeUrl(typeUrlPrefix?: string): string;
     }
         interface ISyncActionValue {
+                teeClusterAssignmentAction?: (proto.ITeeClusterAssignmentAction|null);
                 timestamp?: (number|Long|null);
                 starAction?: (proto.SyncActionValue.IStarAction|null);
                 contactAction?: (proto.SyncActionValue.IContactAction|null);
@@ -14867,6 +14880,7 @@ export namespace proto {
     }
         class SyncActionValue implements ISyncActionValue {
                 constructor(properties?: proto.ISyncActionValue);
+                public teeClusterAssignmentAction?: (proto.ITeeClusterAssignmentAction|null);
                 public timestamp?: (number|Long|null);
                 public starAction?: (proto.SyncActionValue.IStarAction|null);
                 public contactAction?: (proto.SyncActionValue.IContactAction|null);
@@ -18126,6 +18140,38 @@ export namespace proto {
                 public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): proto.Reportable;
                 public static fromObject(object: { [k: string]: any }): proto.Reportable;
                 public static toObject(message: proto.Reportable, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                public toJSON(): { [k: string]: any };
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+        interface IBotResponsePartMetadata {
+                morePartsExpected?: (boolean|null);
+    }
+        class BotResponsePartMetadata implements IBotResponsePartMetadata {
+                constructor(properties?: proto.IBotResponsePartMetadata);
+                public morePartsExpected?: (boolean|null);
+                public static create(properties?: proto.IBotResponsePartMetadata): proto.BotResponsePartMetadata;
+                public static encode(message: proto.IBotResponsePartMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): proto.BotResponsePartMetadata;
+                public static fromObject(object: { [k: string]: any }): proto.BotResponsePartMetadata;
+                public static toObject(message: proto.BotResponsePartMetadata, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                public toJSON(): { [k: string]: any };
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+        interface ITeeClusterAssignmentAction {
+                clusterId?: (Uint8Array|null);
+                membershipPublicKey?: (Uint8Array|null);
+                tier?: (string|null);
+    }
+        class TeeClusterAssignmentAction implements ITeeClusterAssignmentAction {
+                constructor(properties?: proto.ITeeClusterAssignmentAction);
+                public clusterId?: (Uint8Array|null);
+                public membershipPublicKey?: (Uint8Array|null);
+                public tier?: (string|null);
+                public static create(properties?: proto.ITeeClusterAssignmentAction): proto.TeeClusterAssignmentAction;
+                public static encode(message: proto.ITeeClusterAssignmentAction, writer?: $protobuf.Writer): $protobuf.Writer;
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): proto.TeeClusterAssignmentAction;
+                public static fromObject(object: { [k: string]: any }): proto.TeeClusterAssignmentAction;
+                public static toObject(message: proto.TeeClusterAssignmentAction, options?: $protobuf.IConversionOptions): { [k: string]: any };
                 public toJSON(): { [k: string]: any };
                 public static getTypeUrl(typeUrlPrefix?: string): string;
     }

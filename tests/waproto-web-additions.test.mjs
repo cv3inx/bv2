@@ -40,6 +40,15 @@ test('newer WA Web proto fields decode without dropping the Android/legacy super
     assert.equal(root.keySource, 1);
     assert.equal(proto.MsgOpaqueData.fromObject({ openingEncryptionNoticeOrigin: 2 }).openingEncryptionNoticeOrigin, 2);
 
+    assert.equal(proto.BotMetadata.fromObject({ responsePartMetadata: { morePartsExpected: true } }).responsePartMetadata.morePartsExpected, true);
+    assert.equal(proto.CompanionEphemeralIdentity.fromObject({ offeredSuite: 2 }).offeredSuite, 2);
+    const primary = proto.PrimaryEphemeralIdentity.fromObject({ selectedSuite: 3, handoffSkip: true });
+    assert.equal(primary.selectedSuite, 3);
+    assert.equal(primary.handoffSkip, true);
+    assert.ok(proto.ProloguePayload.fromObject({ shortcakeMessage1: Buffer.from([1]) }).shortcakeMessage1);
+    assert.equal(proto.Message.RequestWelcomeMessageMetadata.fromObject({ activationVariant: 2 }).activationVariant, 2);
+    assert.equal(proto.SyncActionValue.fromObject({ teeClusterAssignmentAction: { clusterId: Buffer.from([4]), tier: 'default' } }).teeClusterAssignmentAction.tier, 'default');
+
     // Android-only messages from bv2's superset must still exist.
     assert.ok(proto.Message.PaymentDetailsMessage);
     assert.ok(proto.Message.RequestLocationMessage);
