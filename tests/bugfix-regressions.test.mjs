@@ -1,14 +1,47 @@
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { mkdtemp, rm } from 'node:fs/promises';
+
 import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { WorkerPool } from '../lib/Utils/worker-pool.js';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { makeInMemoryStore } from '../lib/Store/make-in-memory-store.js';
 import { LIDMappingStore } from '../lib/Signal/lid-mapping.js';
 
 const logger = { trace() {}, debug() {}, info() {}, warn() {}, error() {} };
+
+test('ordered dictionary handles prototype-like message IDs', async () => {
+    const { makeOrderedDictionary } = await import('../lib/Store/make-ordered-dictionary.js');
+    const dict = makeOrderedDictionary(item => item.key.id);
+    let index = 0;
+    for (const id of ['__proto__', 'constructor', 'toString']) {
+        dict.upsert({ key: { id }, message: { conversation: id } }, 'append');
+        dict.upsert({ key: { id }, message: { conversation: 'updated' } }, 'append');
+        assert.equal(dict.array.length, ++index);
+        assert.equal(dict.get(id).message.conversation, 'updated');
+    }
+});
+
+test('history trimming retains newest messages in either arrival order', async () => {
+    const { EventEmitter } = await import('node:events');
+    const store = makeInMemoryStore({ logger, maxMessagesPerChat: 2 });
+    const messages = timestamps => timestamps.map(messageTimestamp => ({
+        key: { id: String(messageTimestamp), remoteJid: '123@s.whatsapp.net' },
+        messageTimestamp,
+        message: { conversation: String(messageTimestamp) }
+    }));
+    for (const timestamps of [[1, 2, 3], [3, 2, 1]]) {
+        const ev = new EventEmitter();
+        store.bind(ev);
+        ev.emit('messaging-history.set', { chats: [], contacts: [], messages: messages(timestamps) });
+        const retained = await store.loadMessages('123@s.whatsapp.net', 10);
+        assert.deepEqual(retained.map(message => message.messageTimestamp), [2, 3]);
+        ev.removeAllListeners();
+        store.messages['123@s.whatsapp.net'].clear();
+    }
+});
 
 test('store file round-trip keeps Buffers (mediaKey survives restore)', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'bv2-'));
@@ -163,6 +196,8 @@ test('WebSocketClient.close does not wait forever for a half-open socket', async
     const socket = new EventEmitter();
     socket.readyState = WebSocket.CLOSING;
     socket.close = () => {};
+    let terminated = false;
+    socket.terminate = () => { terminated = true; };
     client.socket = socket;
     const started = Date.now();
     await client.close(20);
@@ -170,6 +205,35 @@ test('WebSocketClient.close does not wait forever for a half-open socket', async
     assert.equal(client.socket, null);
     assert.equal(socket.listenerCount('close'), 0);
     assert.equal(socket.listenerCount('error'), 0);
+});
+
+test('worker pool recovers after a crash and rejects pending jobs on destroy', async t => {
+    const dir = await mkdtemp(join(tmpdir(), 'bv2-worker-'));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const fixture = join(dir, 'worker.mjs');
+    await writeFile(fixture, `import { parentPort } from 'node:worker_threads';
+parentPort.on('message', async ({ id, task }) => {
+    if (task === 'crash') throw new Error('worker crashed');
+    if (task === 'error') return parentPort.postMessage({ id, error: 'task failed' });
+    if (task === 'slow') await new Promise(resolve => setTimeout(resolve, 50));
+    parentPort.postMessage({ id, result: task });
+});`);
+    const pool = new WorkerPool(fixture, 1);
+    try {
+        await assert.rejects(pool.run('crash'), /worker crashed/);
+        assert.equal(await pool.run('healthy'), 'healthy');
+        const slow = pool.run('slow');
+        const pending = pool.run('queued');
+        const slowRejected = assert.rejects(slow, /destroyed/);
+        const pendingRejected = assert.rejects(pending, /destroyed/);
+        await pool.destroy();
+        await slowRejected;
+        await pendingRejected;
+        await assert.rejects(pool.run('later'), /destroyed/);
+    }
+    finally {
+        await pool.destroy();
+    }
 });
 
 test('reversed LID/PN pairs are stored in the correct direction', async () => {

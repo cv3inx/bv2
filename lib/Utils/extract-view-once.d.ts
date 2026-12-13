@@ -17,6 +17,7 @@ export interface ExtracViewOnceMessageResult {
 }
 export interface ExtracViewOnceSnapshot {
     id: string | null;
+    identity: string | null;
     key: any;
     message: any;
     parsed: any;
@@ -31,6 +32,8 @@ export interface ExtracViewOnceStore {
 }
 export interface ExtracViewOnceMessageOptions {
     ttl?: number;
+    /** Maximum total bytes retained by the downloaded-media LRU cache. */
+    maxBufferBytes?: number;
     stores?: ExtracViewOnceStore[];
     client?: any;
     logger?: any;

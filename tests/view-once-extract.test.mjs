@@ -296,6 +296,33 @@ test('ExtracViewOnceMessageTYPE never guesses an unrelated recent media by type'
     assert.equal(calls.length, 0);
 });
 
+test('ExtracViewOnceMessageTYPE never crosses chats or senders with the same message ID', async () => {
+    const rvo = new ExtracViewOnceMessageTYPE({ download: downloader([]) });
+    const alice = incoming('SHARED', { extendedTextMessage: { text: 'alice secret' } });
+    const bob = incoming('SHARED', { extendedTextMessage: { text: 'bob secret' } });
+    bob.key.remoteJid = 'other@s.whatsapp.net';
+    bob.sender = 'other-sender@s.whatsapp.net';
+    await rvo.cacheIncoming(alice);
+    await rvo.cacheIncoming(bob);
+    assert.equal((await rvo.extract(quoted('SHARED', {}))).text, 'alice secret');
+    const bobQuery = quoted('SHARED', {});
+    bobQuery.key.remoteJid = 'other@s.whatsapp.net';
+    bobQuery.sender = 'other-sender@s.whatsapp.net';
+    assert.equal((await rvo.extract(bobQuery)).text, 'bob secret');
+
+    const groupA = incoming('GROUP-ID', { extendedTextMessage: { text: 'participant A' } });
+    const groupB = incoming('GROUP-ID', { extendedTextMessage: { text: 'participant B' } });
+    groupA.key.remoteJid = groupB.key.remoteJid = 'group@g.us';
+    groupA.key.participant = 'a@s.whatsapp.net';
+    groupB.key.participant = 'b@s.whatsapp.net';
+    await rvo.cacheIncoming(groupA);
+    await rvo.cacheIncoming(groupB);
+    const groupQuery = quoted('GROUP-ID', {});
+    groupQuery.key.remoteJid = 'group@g.us';
+    groupQuery.key.participant = 'a@s.whatsapp.net';
+    assert.equal((await rvo.extract(groupQuery)).text, 'participant A');
+});
+
 test('ExtracViewOnceMessageTYPE is exported from the package root', async () => {
     const root = await import('../lib/index.js');
     assert.equal(root.ExtracViewOnceMessageTYPE, ExtracViewOnceMessageTYPE);
