@@ -9,7 +9,7 @@ import * as binary from '../lib/WABinary/index.js';
 import { makeKeyedMutex, makeMutex } from '../lib/Utils/make-mutex.js';
 import { senderKeyResetSummary } from '../lib/Utils/sender-key-memory.js';
 import { TTLCache } from '../lib/Utils/ttl-cache.js';
-import { generateWAMessageContent, hashImagePollOption } from '../lib/Utils/messages.js';
+import { generateWAMessageContent, hashImagePollOption, normalizeMessageContent } from '../lib/Utils/messages.js';
 import { toNumber } from '../lib/Utils/generics.js';
 import { buildGroupHistoryReportingNode, buildPollAddOptionLists, compressGroupHistory, decodeGroupHistory, decompressGroupHistory, encodeGroupHistory, generateGroupHistoryReportingTokens, GROUP_HISTORY_MAX_DOWNLOAD_BYTES, GROUP_HISTORY_MAX_INFLATED_BYTES, GROUP_HISTORY_MAX_RECORDS, GROUP_HISTORY_MIMETYPE, GROUP_HISTORY_TIME_LIMIT_SECONDS, isExpiredDisappearingMessage, selectGroupHistoryMessages, selectOutOfWindowPinnedMessages, toGroupHistoryWebMessageInfo } from '../lib/Utils/group-history.js';
 import { proto } from '../WAProto/index.js';
@@ -135,7 +135,7 @@ function makeSendHarness() {
         randomBytes,
         bindWaitForEvent: () => {},
         assertMeId: creds => creds.me.id,
-        normalizeMessageContent: message => message,
+        normalizeMessageContent,
         encodeNewsletterMessage: () => Buffer.from('newsletter'),
         encodeWAMessage: () => Buffer.from('message'),
         encodeSignedDeviceIdentity: () => Buffer.from('device identity'),
@@ -387,6 +387,24 @@ test('a group history bundle is sent as mediatype=group_history', async () => {
     await socket.relayMessage('123@g.us', { conversation: 'hi' }, {});
     assert.equal(encAttrs().mediatype, undefined);
     assert.equal(controls.sent.at(-1).attrs.type, 'text');
+});
+
+test('a sound sticker relay keeps the sticker media type', async () => {
+    const { socket, controls } = makeSendHarness();
+    await socket.relayMessage('123@g.us', {
+        audioStickerMessage: {
+            message: {
+                stickerMessage: {
+                    mimetype: 'image/webp',
+                    directPath: '/v/sticker',
+                    audioMessage: { mimetype: 'audio/ogg; codecs=opus', directPath: '/v/audio' }
+                }
+            }
+        }
+    }, {});
+    const findEnc = nodes => nodes?.flatMap(node => node.tag === 'enc' ? [node] : findEnc(node.content) || []) || [];
+    assert.equal(findEnc(controls.sent.at(-1).content)[0]?.attrs.mediatype, 'sticker');
+    assert.equal(controls.sent.at(-1).attrs.type, 'media');
 });
 
 test('an exclusive group message is addressed to one member only', async () => {

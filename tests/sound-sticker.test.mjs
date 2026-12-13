@@ -32,6 +32,7 @@ test('audio sticker unwraps to a downloadable sticker and preserves its sound', 
     assert.equal(content.stickerMessage.audioMessage.directPath, '/v/audio');
     assert.equal(content.stickerMessage.audioMessage.seconds, 5);
     assert.equal(content.stickerMessage.audioMessage.mediaKey.length, 32);
+    assert.ok(content.stickerMessage.stickerSentTs, 'clients need the sticker send timestamp');
     assert.equal(content.stickerMessage.audioMessage.contextInfo, null);
     assert.equal(content.stickerMessage.contextInfo, null);
 });
