@@ -1,4 +1,8 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
 import { proto } from '../WAProto/index.js';
 import { buildAudioStickerMessage } from '../lib/Utils/audio-sticker.js';
@@ -48,4 +52,25 @@ test('sticker sound is limited to 1 MB and 30 seconds, and rejected for channels
 test('unsupported sound payloads are rejected before media upload', async () => {
     await assert.rejects(readStickerSound(Buffer.from('ID3 not a supported format')), /Ogg Opus/);
     await assert.rejects(readStickerSound(Buffer.alloc(1_000_001)), /larger than 1 MB/);
+});
+
+test('real Ogg Opus uses 48 kHz granules minus preSkip and enforces 30 seconds', async t => {
+    try {
+        execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' });
+    } catch {
+        t.skip('ffmpeg is unavailable');
+        return;
+    }
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sound-sticker-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const make = (name, seconds) => {
+        const file = path.join(dir, `${name}.ogg`);
+        execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', `sine=frequency=440:duration=${seconds}`, '-c:a', 'libopus', '-b:a', '64k', file]);
+        return file;
+    };
+    const valid = readStickerSound(make('valid', 2));
+    await assert.doesNotReject(valid);
+    assert.equal((await valid).seconds, 2);
+    assert.equal((await valid).mimetype, 'audio/ogg; codecs=opus');
+    await assert.rejects(readStickerSound(make('long', 32)), error => error.data?.duration > 30 && error.data.duration < 33);
 });
