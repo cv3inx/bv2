@@ -4,6 +4,8 @@ export function useMultiFileAuthState(folder: any, logger?: any): Promise<{
         keys: {
             get: (type: any, ids: any) => Promise<{}>;
             set: (data: any) => Promise<void>;
+            listIds: (type: any) => AsyncGenerator<any>;
+            clear: () => Promise<void>;
         };
     };
     saveCreds: () => void;

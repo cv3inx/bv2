@@ -7,5 +7,7 @@ export function useSingleFileAuthState(fileName: any, logger?: any): Promise<{
         };
     };
     saveCreds: () => void;
+    _flushCreds: () => Promise<void>;
+    _destroy: () => void;
 }>;
 //# sourceMappingURL=use-single-file-auth-state.d.ts.map

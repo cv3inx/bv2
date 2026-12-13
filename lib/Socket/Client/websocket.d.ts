@@ -6,7 +6,7 @@ export class WebSocketClient extends AbstractSocketClient {
     get isClosing(): boolean;
     get isConnecting(): boolean;
     connect(): void;
-    close(): Promise<void>;
+    close(timeoutMs?: number): Promise<void>;
     send(str: any, cb: any): boolean;
 }
 import { AbstractSocketClient } from './types.js';

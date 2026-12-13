@@ -47,6 +47,30 @@ test('contacts.update keeps processing after an unknown contact', async () => {
     assert.equal(store.contacts['known@s.whatsapp.net'].notify, 'Known');
 });
 
+test('event buffer retains events emitted re-entrantly during flush', async () => {
+    const { makeEventBuffer } = await import('../lib/Utils/event-buffer.js');
+    const ev = makeEventBuffer(logger);
+    const chats = [];
+    ev.on('messages.upsert', () => {
+        ev.buffer();
+        ev.emit('chats.upsert', [{ id: 'nested@g.us', name: 'nested' }]);
+    });
+    ev.on('chats.upsert', updates => chats.push(...updates));
+    ev.buffer();
+    ev.emit('messages.upsert', { type: 'notify', messages: [{ key: { id: 'one', remoteJid: 'a@g.us' } }] });
+    ev.flush();
+    assert.equal(chats.length, 0, 'the nested buffer is not flushed in the same fan-out');
+    assert.equal(ev.isBuffering(), true);
+    ev.flush();
+    assert.deepEqual(chats.map(chat => chat.id), ['nested@g.us']);
+    ev.buffer();
+    ev.emit('messages.upsert', { type: 'notify', messages: [{ key: { id: 'two', remoteJid: 'a@g.us' } }] });
+    ev.flush();
+    assert.equal(ev.isBuffering(), true, 'the listener opened another buffer; its data is retained');
+    assert.equal(chats.length, 1, 'nested chat data is delivered exactly once');
+    ev.destroy();
+});
+
 test('event buffer merges every groups.update in one window', async () => {
     const { makeEventBuffer } = await import('../lib/Utils/event-buffer.js');
     const ev = makeEventBuffer(logger);
@@ -130,6 +154,22 @@ test('WebSocketClient.close resolves for an already closed socket', async () => 
     };
     await client.close();
     assert.equal(client.socket, null);
+});
+
+test('WebSocketClient.close does not wait forever for a half-open socket', async () => {
+    const { WebSocketClient } = await import('../lib/Socket/Client/websocket.js');
+    const { default: WebSocket } = await import('ws');
+    const client = new WebSocketClient(new URL('wss://example.invalid'), { logger });
+    const socket = new EventEmitter();
+    socket.readyState = WebSocket.CLOSING;
+    socket.close = () => {};
+    client.socket = socket;
+    const started = Date.now();
+    await client.close(20);
+    assert.ok(Date.now() - started < 500, 'the bounded close must resolve');
+    assert.equal(client.socket, null);
+    assert.equal(socket.listenerCount('close'), 0);
+    assert.equal(socket.listenerCount('error'), 0);
 });
 
 test('reversed LID/PN pairs are stored in the correct direction', async () => {

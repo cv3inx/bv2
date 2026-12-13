@@ -8,6 +8,7 @@ export function makeEventBuffer(logger: any, maxListeners?: number): {
     on: (...args: any[]) => any;
     off: (...args: any[]) => any;
     removeAllListeners: (...args: any[]) => any;
+    removeTrackedListeners(): void;
     destroy(): void;
 };
 export const DEFAULT_MAX_EVENT_LISTENERS: 64;

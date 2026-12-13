@@ -34,6 +34,7 @@ export interface BaileysEventEmitter {
     emit<T extends keyof BaileysEventMap>(event: T, value: BaileysEventMap[T]): boolean;
     process(handler: (events: Partial<BaileysEventMap>) => Awaitable<void>): () => void;
     removeAllListeners(event?: keyof BaileysEventMap): void;
+    removeTrackedListeners(): void;
     isBuffering(): boolean;
     buffer(): void;
     flush(force?: boolean): boolean;

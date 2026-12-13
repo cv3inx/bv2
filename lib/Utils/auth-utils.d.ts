@@ -8,6 +8,7 @@ export function makeCacheableSignalKeyStore(store: any, logger: any, _cache?: an
     get(type: any, ids: any): Promise<any>;
     set(data: any): Promise<any>;
     clear(): Promise<void>;
+    listIds?(type: any): AsyncGenerator<any>;
 };
 export function addTransactionCapability(state: any, logger: any, { maxCommitRetries, delayBetweenTriesMs }: {
     maxCommitRetries: any;
@@ -18,6 +19,8 @@ export function addTransactionCapability(state: any, logger: any, { maxCommitRet
     isInTransaction: () => boolean;
     transaction: (work: any, key: any) => Promise<any>;
     flush: () => Promise<void>;
+    listIds?: (type: any) => AsyncGenerator<any>;
+    clear: () => Promise<void>;
 };
 export function assertMeId(creds: any): any;
 export function initAuthCreds(): {
