@@ -39,6 +39,7 @@ export function encodeBase64EncodedStringForUpload(b64: any): string;
 export function generateProfilePicture(mediaUpload: any, dimensions: any): Promise<{
     img: any;
 }>;
+export function getVideoMetadata(filePath: string): Promise<{ seconds?: number; width?: number; height?: number } | undefined>;
 export function mediaMessageSHA256B64(message: any): any;
 export function toReadable(buffer: any): any;
 export function toBuffer(stream: any, options?: { maxBytes?: number }): Promise<any>;

@@ -23,6 +23,11 @@ export type WAMessageContent = proto.IMessage;
 export type MessageUpsertType = 'append' | 'notify';
 export type WAMessageUpdate = { key: WAMessageKey; update: Partial<WAMessage> };
 export type WAMediaUpload = Buffer | { url: string | URL } | { stream: import('node:stream').Readable };
+/** optional seconds for audio/video media content (duration in seconds) */
+export type MediaDurationOptions = {
+    seconds?: number;
+};
+
 /** options for `sock.sendGroupHistory` */
 export type SendGroupHistoryOptions = {
     /** send the MessageHistoryNotice to the whole group after the bundle is acknowledged (default true) */

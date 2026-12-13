@@ -2,6 +2,26 @@
  * Uploads images not already uploaded to WA's servers
  */
 export function uploadingNecessaryImagesOfProduct(product: any, waUploadToServer: any, timeoutMs?: number): Promise<any>;
+export function parseProductGraphQL(product: any): {
+    id: any;
+    imageUrls: { requested: any; original: any };
+    reviewStatus: { whatsapp: any };
+    availability: string;
+    name: any;
+    retailerId: any;
+    url: any;
+    description: any;
+    price: number;
+    currency: any;
+    isHidden: boolean;
+};
+export function parseCatalogGraphQL(response: any): {
+    products: any[];
+    nextPageCursor: any;
+};
+export function parseCollectionsGraphQL(response: any): {
+    collections: any[];
+};
 export function parseCatalogNode(node: any): {
     products: any;
     nextPageCursor: any;
