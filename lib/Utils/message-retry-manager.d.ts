@@ -5,6 +5,7 @@ export class MessageRetryManager {
     logger: any;
     recentMessagesMap: any;
     messageKeyIndex: Map<any, any>;
+    messageKeyIndexes: Map<any, Set<any>>;
     sessionRecreateHistory: any;
     retryCounters: any;
     baseKeys: any;
@@ -58,11 +59,11 @@ export class MessageRetryManager {
     /**
      * Mark retry as successful
      */
-    markRetrySuccess(messageId: any): void;
+    markRetrySuccess(messageId: any, to?: any): void;
     /**
      * Mark retry as failed
      */
-    markRetryFailed(messageId: any): void;
+    markRetryFailed(messageId: any, to?: any): void;
     /**
      * Schedule a phone request with delay
      */
@@ -76,6 +77,6 @@ export class MessageRetryManager {
     hasSameBaseKey(addr: any, msgId: any, baseKey: any): boolean;
     deleteBaseKey(addr: any, msgId: any): void;
     keyToString(key: any): string;
-    removeRecentMessage(messageId: any): void;
+    removeRecentMessage(messageId: any, to?: any): void;
 }
 //# sourceMappingURL=message-retry-manager.d.ts.map
